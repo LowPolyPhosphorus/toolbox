@@ -1,7 +1,154 @@
-import { Box, Card, Flex, Heading, Text, Link, Badge } from 'theme-ui'
+import { Box, Flex, Heading, Text, Badge } from 'theme-ui'
 import Icon from '@hackclub/icons'
 import { useRouter } from 'next/router'
 import { buildRoute } from '../lib/utils'
+
+const outerSx = sx => ({
+  display: 'flex',
+  flexDirection: 'column',
+  height: '100%',
+  bg: 'surface',
+  border: '1px solid',
+  borderColor: 'border',
+  borderRadius: 'var(--radius-card)',
+  boxShadow: 'var(--shadow-card)',
+  overflow: 'hidden',
+  textDecoration: 'none',
+  p: 0,
+  transition: `transform var(--duration-medium) var(--ease-playful), box-shadow var(--duration-medium) var(--ease-playful), border-color var(--duration-base) ease`,
+  ':hover,:focus': {
+    transform: 'translateY(-4px)',
+    borderColor: 'var(--red)',
+    boxShadow: 'var(--shadow-raised)'
+  },
+  ...sx
+})
+
+function CardBody({ item }) {
+  return (
+    <Flex
+      sx={{
+        p: [3, 3],
+        flexDirection: 'column',
+        height: '100%',
+        minHeight: 0
+      }}
+    >
+      <Flex
+        sx={{
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          mb: 3
+        }}
+      >
+        <Flex
+          sx={{
+            alignItems: 'center',
+            justifyContent: 'center',
+            bg: item.color,
+            color: '#ffffff',
+            width: 44,
+            height: 44,
+            borderRadius: '12px',
+            flexShrink: 0
+          }}
+        >
+          {item.icon && (
+            <Icon glyph={item.icon} size={26} color="currentColor" />
+          )}
+        </Flex>
+        <Box sx={{ color: 'muted', opacity: 0.55, pt: 1 }}>
+          <Icon
+            glyph={item.external ? 'external' : 'link'}
+            size={20}
+            color="currentColor"
+          />
+        </Box>
+      </Flex>
+
+      <Heading
+        as="h3"
+        sx={{
+          fontFamily: 'body',
+          fontSize: '20px',
+          lineHeight: 1.2,
+          letterSpacing: '-0.01em',
+          fontWeight: 600,
+          mb: 2
+        }}
+      >
+        {item.name}
+      </Heading>
+
+      <Text
+        as="p"
+        sx={{
+          fontSize: '16px',
+          lineHeight: 1.55,
+          color: 'muted',
+          flexGrow: 1,
+          mb: 0
+        }}
+      >
+        {item.description}
+      </Text>
+
+      {(item.current || item.category) && (
+        <Flex sx={{ flexWrap: 'wrap', gap: 1, mt: 3 }}>
+          {item.current && (
+            <Badge
+              sx={{
+                bg: 'text',
+                color: 'background',
+                fontSize: '12px',
+                fontWeight: 600,
+                borderRadius: 'circle',
+                px: 2,
+                py: '3px'
+              }}
+            >
+              #current
+            </Badge>
+          )}
+          {item.category && (
+            <Badge
+              sx={{
+                bg: item.color,
+                color: '#ffffff',
+                fontSize: '12px',
+                fontWeight: 600,
+                borderRadius: 'circle',
+                px: 2,
+                py: '3px',
+                textShadow: '0 1px 1px rgba(0,0,0,0.15)'
+              }}
+            >
+              #{item.category.toLowerCase()}
+            </Badge>
+          )}
+        </Flex>
+      )}
+
+      {item.slack && (
+        <Box sx={{ mt: 2 }}>
+          <Text
+            as="span"
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 1,
+              fontSize: 1,
+              color: 'muted'
+            }}
+          >
+            <Icon glyph="slack" size={14} color="currentColor" />
+            {`#${item.slack.name}`}
+          </Text>
+        </Box>
+      )}
+    </Flex>
+  )
+}
 
 export function InternalCard({
   item,
@@ -14,7 +161,7 @@ export function InternalCard({
 }) {
   const router = useRouter()
   return (
-    <Card
+    <Box
       as="a"
       onClick={() =>
         router.push(
@@ -29,144 +176,13 @@ export function InternalCard({
           }
         )
       }
-      target={!item.external ? '' : '_blank'}
       className={`plausible-event-name=${item.name.replace(' ', '-')}`}
-      sx={{
-        textDecoration: 'none',
-        alignSelf: 'flex-start',
-        zIndex: 999,
-        cursor: 'pointer',
-        transition: 'transform .125s ease-in-out, box-shadow .125s ease-in-out',
-        ':hover,:focus': {
-          transform: 'scale(1.0225)'
-        },
-        p: '0 !important',
-        ...(!onMobile && {
-          '@media screen and (min-width: 992px)': {
-            maxHeight: '175px',
-            position: 'relative',
-            '::after': {
-              content: '""',
-              position: 'absolute',
-              zIndex: 1,
-              bottom: 0,
-              left: 0,
-              pointerEvents: 'none',
-              backgroundImage:
-                'linear-gradient(to bottom, rgba(255,255,255, 0), rgba(255,255,255, 1) 90%)',
-              width: '100%',
-              height: '75px'
-            },
-            ':hover': {
-              overflow: 'visible',
-              zIndex: 1000,
-              '::after': {
-                display: 'none'
-              },
-              '.more': {
-                display: 'none'
-              }
-            }
-          }
-        }),
-        ...sx
-      }}
+      sx={outerSx(sx)}
       onMouseEnter={onHover}
       onMouseLeave={onHoverLeave}
     >
-      <Box
-        className="more"
-        sx={{
-          color: 'smoke',
-          position: 'absolute',
-          zIndex: 3,
-          bottom: '-8px',
-          left: 0,
-          textAlign: 'center',
-          width: '100%',
-          display: onMobile ? 'none' : 'initial',
-          '@media screen and (max-width: 991.98px)': {
-            display: 'none'
-          }
-        }}
-      >
-        <Icon glyph="more" size={25} />
-      </Box>
-      <Card
-        sx={{
-          bg: 'white',
-          p: [4, 'default'],
-          '@media screen and (max-width: 991.98px)': {
-            height: '100%'
-          }
-        }}
-      >
-        <Flex
-          sx={{
-            bg: item.color,
-            color: 'white',
-            mb: 3,
-            p: 1,
-            borderRadius: 6,
-            width: 'fit-content'
-          }}
-        >
-          {item.icon && <Icon glyph={item.icon} size={36} />}
-        </Flex>
-        <Text as="h3" sx={{ fontSize: '22px' }}>
-          {item.name}
-        </Text>
-        <Text as="p" sx={{ fontSize: '20px' }}>
-          {item.description}
-        </Text>
-        <Box sx={{ my: 2 }}>
-          {item.current && (
-            <Badge
-              sx={{
-                bg: 'dark',
-                fontSize: [1, '16px', '20px'],
-                borderRadius: 3,
-                px: 2,
-                mr: 2
-              }}
-            >
-              #current
-            </Badge>
-          )}
-          {item.category && (
-            <Badge
-              sx={{
-                bg: item.color,
-                fontSize: 1,
-                borderRadius: 3,
-                px: 2,
-                mr: 2
-              }}
-            >
-              #{item.category.toLowerCase()}
-            </Badge>
-          )}
-        </Box>
-        {item.slack && (
-          <Link
-            href={`https://hackclub.slack.com/archives/${item.slack.id}`}
-            target="_blank"
-            rel="noopener"
-            onClick={e => e.stopPropagation()}
-            sx={{
-              display: 'inline-block',
-              mt: 1,
-              fontSize: 1,
-              color: 'muted',
-              textDecoration: 'none',
-              '&:hover': { textDecoration: 'underline' }
-            }}
-          >
-            #{item.slack.name}
-          </Link>
-        )}
-      </Card>
-    </Card>
+      <CardBody item={item} />
+    </Box>
   )
 }
 
@@ -178,148 +194,18 @@ export function ExternalCard({
   sx = {}
 }) {
   return (
-    <Card
+    <Box
       as="a"
       href={item.url}
-      target={!item.external ? '' : '_blank'}
+      target={item.external ? '_blank' : undefined}
+      rel={item.external ? 'noopener' : undefined}
       className={`plausible-event-name=${item.name.replace(' ', '-')}`}
-      sx={{
-        textDecoration: 'none',
-        alignSelf: 'flex-start',
-        transition:
-          'transform .125s ease-in-out, box-shadow .125s ease-in-out, height 2s ease-in-out',
-        ':hover,:focus': {
-          transform: 'scale(1.0225)'
-        },
-        p: '0 !important',
-        ...(!onMobile && {
-          '@media screen and (min-width: 992px)': {
-            maxHeight: '175px',
-            overflow: 'hidden',
-            position: 'relative',
-            '::after': {
-              content: '""',
-              position: 'absolute',
-              zIndex: 1,
-              bottom: 0,
-              left: 0,
-              pointerEvents: 'none',
-              backgroundImage:
-                'linear-gradient(to bottom, rgba(255,255,255, 0), rgba(255,255,255, 1) 90%)',
-              width: '100%',
-              height: '75px'
-            },
-            ':hover': {
-              zIndex: 1000,
-              overflow: 'visible',
-              '::after': {
-                display: 'none'
-              },
-              '.more': {
-                display: 'none'
-              }
-            }
-          }
-        }),
-        ...sx
-      }}
+      sx={outerSx(sx)}
       onMouseEnter={onHover}
       onMouseLeave={onHoverLeave}
     >
-      <Box
-        className="more"
-        sx={{
-          color: 'smoke',
-          position: 'absolute',
-          zIndex: 3,
-          bottom: '-8px',
-          left: 0,
-          textAlign: 'center',
-          width: '100%',
-          display: onMobile ? 'none' : 'initial',
-          '@media screen and (max-width: 991.98px)': {
-            display: 'none'
-          }
-        }}
-      >
-        <Icon glyph="more" size={25} />
-      </Box>
-      <Card
-        sx={{
-          bg: 'white',
-          p: [4, 'default'],
-          '@media screen and (max-width: 991.98px)': {
-            height: '100%'
-          },
-          height: onMobile ? '100%' : 'initial'
-        }}
-      >
-        <Flex
-          sx={{
-            bg: item.color,
-            color: 'white',
-            mb: 3,
-            p: 1,
-            borderRadius: 6,
-            width: 'fit-content'
-          }}
-        >
-          {item.icon && <Icon glyph={item.icon} size={36} />}
-        </Flex>
-        <Text as="h3" sx={{ fontSize: '22px' }}>
-          {item.name}
-        </Text>
-        <Text as="p" sx={{ fontSize: '20px' }}>
-          {item.description}
-        </Text>
-        <Box sx={{ my: 2 }}>
-          {item.current && (
-            <Badge
-              sx={{
-                bg: 'dark',
-                fontSize: [1, '16px', '20px'],
-                borderRadius: 3,
-                px: 2,
-                mr: 2
-              }}
-            >
-              #current
-            </Badge>
-          )}
-          {item.category && (
-            <Badge
-              sx={{
-                bg: item.color,
-                fontSize: 1,
-                borderRadius: 3,
-                px: 2,
-                mr: 2
-              }}
-            >
-              #{item.category.toLowerCase()}
-            </Badge>
-          )}
-        </Box>
-        {item.slack && (
-          <Link
-            href={`https://hackclub.slack.com/archives/${item.slack.id}`}
-            target="_blank"
-            rel="noopener"
-            onClick={e => e.stopPropagation()}
-            sx={{
-              display: 'inline-block',
-              mt: 1,
-              fontSize: 1,
-              color: 'muted',
-              textDecoration: 'none',
-              '&:hover': { textDecoration: 'underline' }
-            }}
-          >
-            #{item.slack.name}
-          </Link>
-        )}
-      </Card>
-    </Card>
+      <CardBody item={item} />
+    </Box>
   )
 }
 

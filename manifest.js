@@ -6,8 +6,7 @@ export default [
     items: [
       {
         name: 'YSWS Programs',
-        description:
-          'Check out all Hack Club YSWS programs!',
+        description: 'Check out all Hack Club YSWS programs!',
         img: '/cards/white_flag.svg',
         background: '#000',
         titleColor: 'red',
@@ -19,8 +18,7 @@ export default [
       },
       {
         name: 'Web Development YSWSs',
-        description:
-          'Our web development You Ship, We Ships!',
+        description: 'Our web development You Ship, We Ships!',
         icon: 'web',
         external: true,
         url: 'https://webdev.hackclub.com',
@@ -28,8 +26,7 @@ export default [
       },
       {
         name: 'CAD YSWSs',
-        description:
-          'Our 3D modeling You Ship, We Ships!',
+        description: 'Our 3D modeling You Ship, We Ships!',
         icon: '3d-rotate',
         external: true,
         url: 'https://cad.hackclub.com',
@@ -116,17 +113,17 @@ export default [
         fancy: true
       },
       {
-        name: "The Basics of ASICs",
+        name: 'The Basics of ASICs',
         description:
           "Design a chip, we'll manufacture it and send you tools to test it. ",
-        img: "/cards/asic-logo.png",
-        imgSx: { transform: "scale(1.4)", transformOrigin: "left center" },
-        background: "/cards/asic-bg.png",
-        titleColor: "#cd2a89",
-        descriptionColor: "#fff",
-        arrowColor: "#fff",
+        img: '/cards/asic-logo.png',
+        imgSx: { transform: 'scale(1.4)', transformOrigin: 'left center' },
+        background: '/cards/asic-bg.png',
+        titleColor: '#cd2a89',
+        descriptionColor: '#fff',
+        arrowColor: '#fff',
         external: true,
-        url: "https://asic.hackclub.com/",
+        url: 'https://asic.hackclub.com/',
         fancy: true
       },
       {
@@ -142,27 +139,27 @@ export default [
         fancy: true
       },
       {
-        name: "Hackcraft",
-        description: "Make a Minecraft mod, get Minecraft or another game!",
-        img: "/cards/hackcraft.png",
-        background: "#30AE1F",
-        titleColor: "#FFFFFF",
-        descriptionColor: "#FFFFFF",
+        name: 'Hackcraft',
+        description: 'Make a Minecraft mod, get Minecraft or another game!',
+        img: '/cards/hackcraft.png',
+        background: '#30AE1F',
+        titleColor: '#FFFFFF',
+        descriptionColor: '#FFFFFF',
         external: true,
-        url: "https://hackcraft.hackclub.com/",
-        fancy: true,
+        url: 'https://hackcraft.hackclub.com/',
+        fancy: true
       },
       {
-        name: "Carnival",
-        description: "Build an extension, plugin, or widget get prizes",
-        img: "/cards/carnival.jpg",
-        background: "#f9dfbdff",
-        backgroundSize: "25px 25px, 25px 25px, 100%",
-        titleColor: "#5A0605",
-        descriptionColor: "#7B0907",
+        name: 'Carnival',
+        description: 'Build an extension, plugin, or widget get prizes',
+        img: '/cards/carnival.jpg',
+        background: '#f9dfbdff',
+        backgroundSize: '25px 25px, 25px 25px, 100%',
+        titleColor: '#5A0605',
+        descriptionColor: '#7B0907',
         external: true,
         url: 'https://carnival.hackclub.com/',
-        fancy: true,
+        fancy: true
       }
     ]
   },
@@ -173,12 +170,23 @@ export default [
     items: [
       {
         name: 'PHANTOM',
-        description: 'An escape room hackathon in Philadelphia. Make projects, win free prizes.',
+        description:
+          'An escape room hackathon in Philadelphia. Make projects, win free prizes.',
         img: 'https://phantom.hackclub.com/favicon.svg',
-        background: 'https://cdn.hackclub.com/01a096d5-6bdc-71fc-97b0-036729b96a45/bg.png',
+        background:
+          'https://cdn.hackclub.com/01a096d5-6bdc-71fc-97b0-036729b96a45/bg.png',
         external: true,
         url: 'https://phantom.hackclub.com/?utm_source=toolbox',
         fancy: true
+      },
+      {
+        name: 'Hackathons on GitHub',
+        description:
+          'The open source directory of high school hackathons — browse the code, file an issue, or contribute an event',
+        icon: 'github',
+        external: true,
+        url: 'https://github.com/hackclub/hackathons',
+        forUseBy: 'everyone'
       }
     ]
   },
@@ -260,18 +268,6 @@ export default [
     icon: 'explore',
     items: [
       {
-        name: "Github Education",
-        description: "Get access to tons of hacker resources and free offers by verifying your student status on GitHub. More details available on GitHub's documentation.",
-        img: "/cards/gh.svg",
-        external: true,
-        url: "https://docs.github.com/en/education/about-github-education/github-education-for-students/apply-to-github-education-as-a-student",
-        forUseBy: "everyone",
-        fancy: true,
-        background: "#000000",
-        titleColor: "#ffffff",
-        descriptionColor: "#ffffff",
-      },
-      {
         name: 'Branding & Logos',
         description: 'Make anything Hack Club branded',
         icon: 'like',
@@ -281,7 +277,8 @@ export default [
       },
       {
         name: 'Nest Git',
-        description: 'A GitHub Alternative for Hack Clubbers; a painless, self-hosted Git service!',
+        description:
+          'A GitHub Alternative for Hack Clubbers; a painless, self-hosted Git service!',
         icon: 'github',
         external: true,
         url: 'https://git.hackclub.app',
@@ -326,15 +323,6 @@ export default [
         forUseBy: 'everyone'
       },
       {
-        name: 'Gas Fund',
-        description:
-          'Drive to any high school hackathon and get the cost of gas reimbursed',
-        icon: 'briefcase',
-        external: true,
-        url: 'https://gas.hackclub.com/',
-        forUseBy: 'everyone'
-      },
-      {
         name: 'Hackathons Page',
         description:
           'Everything you need to know to run an amazing event, all in one place',
@@ -365,7 +353,8 @@ export default [
       },
       {
         name: 'Lapse',
-        description: "Record time spent on hardware, art, or anything else Hackatime can't track",
+        description:
+          "Record time spent on hardware, art, or anything else Hackatime can't track",
         img: 'cards/lapse.png',
         external: true,
         url: 'https://lapse.hackclub.com',
@@ -376,7 +365,8 @@ export default [
       },
       {
         name: 'Spaces',
-        description: 'All-in-one web IDE to create, host and collaborate in with over 500 supported languages and a variety of templates to use.',
+        description:
+          'All-in-one web IDE to create, host and collaborate in with over 500 supported languages and a variety of templates to use.',
         img: 'cards/spaces.png',
         external: true,
         url: 'https://spaces.hackclub.com',
@@ -387,19 +377,21 @@ export default [
       },
       {
         name: 'Nest',
-        description: 'Nest is a free Linux server from Hack Club to host Discord bots, apps, website, try out basic computer networking, chat with others and much more!',
+        description:
+          'Nest is a free Linux server from Hack Club to host Discord bots, apps, website, try out basic computer networking, chat with others and much more!',
         icon: 'hdd-stack',
         external: true,
         url: 'https://hackclub.app/',
         background: '#06001C',
         titleColor: '#A633D6',
         descriptionColor: '#FFFFFF',
-        slack: {name: 'nest', id: 'C056WDR3MQR' },
+        slack: { name: 'nest', id: 'C056WDR3MQR' },
         forUseBy: 'everyone'
       },
       {
         name: 'Scrapbook',
-        description: 'Post devlogs about what you are building, for the world to see.',
+        description:
+          'Post devlogs about what you are building, for the world to see.',
         icon: 'photo-fill',
         external: true,
         url: 'https://scrapbook.hackclub.com',
@@ -408,7 +400,8 @@ export default [
       },
       {
         name: 'Minecraft Server',
-        description: 'Hang out with the tree-punchers of Hack Club playing on the official Minecraft server',
+        description:
+          'Hang out with the tree-punchers of Hack Club playing on the official Minecraft server',
         img: '/cards/minecraftserver.svg',
         background: '#5c762a',
         titleColor: '#ffffff',
@@ -419,19 +412,20 @@ export default [
       },
       {
         name: 'Mail',
-        description: "Check what mail from Hack Club is on your way",
+        description: 'Check what mail from Hack Club is on your way',
         icon: 'email-fill',
         external: true,
         url: 'https://mail.hackclub.com',
-        forUseBy: 'everyone',
+        forUseBy: 'everyone'
       },
       {
         name: 'Open Source',
-        description: 'Open sourced finances, code, planning documents and more at Hack Club.',
+        description:
+          'Open sourced finances, code, planning documents and more at Hack Club.',
         icon: 'analytics',
         external: true,
         url: 'https://hackclub.com/opensource',
-        forUseBy: 'everyone',
+        forUseBy: 'everyone'
       },
       {
         name: 'Hardware Docs',
@@ -442,11 +436,40 @@ export default [
         descriptionColor: '#ffffff',
         external: true,
         url: 'https://hwdocs.hackclub.dev',
+        fancy: true
+      },
+      {
+        name: 'Hack Club Auth',
+        description:
+          'View and manage your personal information shared with Hack Club applications and programs',
+        icon: 'private-outline',
+        external: 'true',
+        url: 'https://auth.hackclub.com/'
+      }
+    ]
+  },
+  {
+    category: 'Perks',
+    color: 'primary',
+    icon: 'bag',
+    items: [
+      {
+        name: 'GitHub Education',
+        description:
+          "Get access to tons of hacker resources and free offers by verifying your student status on GitHub. More details available on GitHub's documentation.",
+        img: '/cards/gh.svg',
+        external: true,
+        url: 'https://docs.github.com/en/education/about-github-education/github-education-for-students/apply-to-github-education-as-a-student',
+        forUseBy: 'everyone',
         fancy: true,
+        background: '#000000',
+        titleColor: '#ffffff',
+        descriptionColor: '#ffffff'
       },
       {
         name: 'Print Legion',
-        description: 'An International Network of 3D Printers from Hack Club - available for Hack Club YSWS programs!',
+        description:
+          'An International Network of 3D Printers from Hack Club - available for Hack Club YSWS programs!',
         icon: '3d-rotate',
         background: '#F2F0E5',
         titleColor: '#CE5D97',
@@ -456,19 +479,49 @@ export default [
         fancy: true
       },
       {
-        name: 'Hack Club Auth',
-        description: 'View and manage your personal information shared with Hack Club applications and programs',
-        icon: 'private-outline',
-        external: 'true',
-        url: 'https://auth.hackclub.com/',
+        name: 'Hack Club Merch',
+        description: 'Request Hack Club merch for your club or event',
+        icon: 'bag',
+        external: true,
+        url: 'https://merch.hackclub.com',
+        forUseBy: 'leaders'
       },
-    ]
-  },
-  {
-    category: 'Perks',
-    color: 'primary',
-    icon: 'bag',
-    items: [
+      {
+        name: 'VERT',
+        description:
+          "Convert images, video, audio, and documents between formats with Hack Club's free, open-source file converter",
+        icon: 'download',
+        external: true,
+        url: 'https://convert.hackclub.com',
+        forUseBy: 'everyone'
+      },
+      {
+        name: 'Starter Grant',
+        description:
+          'Build a website or logo for your club and get up to $100 in seed funding',
+        icon: 'idea',
+        external: true,
+        url: 'https://startgrant.hackclub.com',
+        forUseBy: 'leaders'
+      },
+      {
+        name: 'Clubs Shop',
+        description:
+          'Redeem club coins for stickers, swag, hardware, grants, and more',
+        icon: 'sticker',
+        external: true,
+        url: 'https://clubs.hackclub.com/shop',
+        forUseBy: 'leaders'
+      },
+      {
+        name: 'HCB Perks',
+        description:
+          '1Password credit, a free domain, Google Workspace, stickers, and discounted insurance for HCB organizations. Sign in to your HCB dashboard to redeem.',
+        icon: 'bank-account',
+        external: true,
+        url: 'https://hcb.hackclub.com/org/promotions',
+        forUseBy: 'leaders'
+      },
       {
         name: 'Events',
         description: 'Join an event with other Hack Clubbers',
@@ -528,7 +581,8 @@ export default [
       },
       {
         name: 'IP',
-        description: 'An experimental service providing unlimited IP address geolocation and metadata for free, for teens in Hack Club.',
+        description:
+          'An experimental service providing unlimited IP address geolocation and metadata for free, for teens in Hack Club.',
         icon: 'pin-fill',
         external: true,
         url: 'https://ip.hackclub.com',
@@ -536,7 +590,8 @@ export default [
       },
       {
         name: 'CDN',
-        description: '50GB of free image and video hosting, with permanent links for your websites',
+        description:
+          '50GB of free image and video hosting, with permanent links for your websites',
         icon: 'download',
         external: 'true',
         url: 'https://cdn.hackclub.com/',
@@ -550,11 +605,11 @@ export default [
         url: 'https://ai.hackclub.com',
         forUseBy: 'everyone',
         fancy: true,
-        background: "#1a1025",
-        titleColor: "#e9d5ff",
-        descriptionColor: "#c4b5fd",
+        background: '#1a1025',
+        titleColor: '#e9d5ff',
+        descriptionColor: '#c4b5fd',
         slack: { name: 'hackclub-ai', id: 'C099S1LLFFU' }
-      },
+      }
     ]
   },
   {
@@ -563,11 +618,30 @@ export default [
     icon: 'clubs',
     items: [
       {
-        name: 'Posters',
-        description: 'Get large Hack Club posters to promote your Hack Club',
-        icon: 'docs-fill',
+        name: 'Hack Club Merch',
+        description:
+          'Request free Hack Club posters, stickers, and swag for your club meetings and events',
+        icon: 'bag',
         external: true,
-        url: 'https://forms.hackclub.com/club-stickers',
+        url: 'https://merch.hackclub.com',
+        forUseBy: 'leaders'
+      },
+      {
+        name: 'Clubs Toolbox',
+        description:
+          'Perks, free services, and resources for running your Hack Club',
+        icon: 'grid',
+        external: true,
+        url: 'https://clubs.hackclub.com/resources',
+        forUseBy: 'leaders'
+      },
+      {
+        name: 'Clubs Portal',
+        description:
+          'Sign in to manage your club, ship projects, and redeem club coins',
+        icon: 'door-enter',
+        external: true,
+        url: 'https://clubs.hackclub.com',
         forUseBy: 'leaders'
       },
       {
@@ -586,7 +660,8 @@ export default [
         url: 'https://hack.club/canva',
         forUseBy: 'leaders',
         fancy: true,
-        background: 'linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)), linear-gradient(135deg, #00C4D5 0%, #5A32FA 50%, #7D2AEB 100%)',
+        background:
+          'linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)), linear-gradient(135deg, #00C4D5 0%, #5A32FA 50%, #7D2AEB 100%)',
         titleColor: '#ffffff',
         descriptionColor: '#ffffff'
       },
@@ -596,14 +671,6 @@ export default [
         icon: 'briefcase',
         external: true,
         url: 'https://school-toolbox.hackclub.com',
-        forUseBy: 'leaders'
-      },
-      {
-        name: 'Stickers',
-        description: 'Get a box of stickers for your next meeting or event',
-        icon: 'sticker',
-        external: true,
-        url: 'https://forms.hackclub.com/club-stickers',
         forUseBy: 'leaders'
       }
     ]

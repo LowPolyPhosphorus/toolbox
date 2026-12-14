@@ -1,35 +1,20 @@
-import '@hackclub/theme/fonts/reg-bold.css'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { serialize } from 'next-mdx-remote/serialize'
-import {
-  Box,
-  Container,
-  Grid,
-  Flex,
-  Heading,
-  Button,
-  Card,
-  Input,
-  Badge
-} from 'theme-ui'
+import { Box, Grid, Flex, Heading, Text, Input } from 'theme-ui'
 import Icon from '@hackclub/icons'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/router'
 import InfoCard from '../components/Card'
 import FancyCard from '../components/FancyCard'
+import Nav from '../components/Nav'
+import Hero from '../components/Hero'
+import Footer from '../components/Footer'
 import { filter } from 'fuzzaldrin'
 import { everything, categories } from '../lib/content'
 import MDXContent from '../components/mdx/MDXContent'
 import { buildRoute } from '../lib/utils'
 
-let Map
-if (!Map) {
-  try {
-    Map = dynamic(() => import('../components/Map'), {
-      ssr: false
-    })
-  } catch (err) {}
-}
+const Map = dynamic(() => import('../components/Map'), { ssr: false })
 
 const isMobile = () => {
   let check = false
@@ -47,25 +32,113 @@ const isMobile = () => {
   return check
 }
 
+const eyebrowSx = {
+  fontFamily: 'body',
+  fontSize: 1,
+  fontWeight: 500,
+  textTransform: 'uppercase',
+  letterSpacing: '0.18em',
+  color: 'var(--red-text)',
+  m: 0,
+  mb: 1
+}
+
+const sectionHeadingSx = {
+  fontSize: [4, 5],
+  lineHeight: 1.05,
+  letterSpacing: '-0.02em',
+  m: 0
+}
+
+const chipSx = active => ({
+  cursor: 'pointer',
+  fontFamily: 'inherit',
+  fontSize: 1,
+  fontWeight: 500,
+  border: '1px solid',
+  borderColor: active ? 'transparent' : 'border',
+  bg: active ? 'var(--red)' : 'surface',
+  color: active ? '#ffffff' : 'text',
+  borderRadius: 'var(--radius-pill)',
+  px: 3,
+  py: '7px',
+  transition: `background-color var(--duration-base) ease, color var(--duration-base) ease, border-color var(--duration-base) ease`,
+  ':hover': { borderColor: 'var(--red)' }
+})
+
+function SidebarItem({
+  active,
+  onClick,
+  href,
+  target,
+  rel,
+  icon,
+  color,
+  iconColor = '#ffffff',
+  label
+}) {
+  const isLink = Boolean(href)
+  return (
+    <Flex
+      as={isLink ? 'a' : 'button'}
+      type={isLink ? undefined : 'button'}
+      href={href}
+      target={target}
+      rel={rel}
+      onClick={onClick}
+      sx={{
+        alignItems: 'center',
+        gap: 2,
+        width: '100%',
+        cursor: 'pointer',
+        border: 'none',
+        bg: active ? 'surfaceHover' : 'transparent',
+        color: active ? 'var(--red-text)' : 'text',
+        textAlign: 'left',
+        fontFamily: 'inherit',
+        fontSize: 2,
+        fontWeight: 600,
+        px: 2,
+        py: '7px',
+        mt: 1,
+        borderRadius: '10px',
+        textDecoration: 'none',
+        transition: 'background .15s, color .15s',
+        ':hover': { bg: 'surfaceHover' }
+      }}
+    >
+      <Flex
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'center',
+          width: 32,
+          height: 32,
+          borderRadius: '8px',
+          bg: color,
+          color: iconColor,
+          flexShrink: 0
+        }}
+      >
+        <Icon glyph={icon} size={20} color="currentColor" />
+      </Flex>
+      <Box as="span">{label}</Box>
+    </Flex>
+  )
+}
+
 export default function Index({ everything = [], menu, source }) {
   const router = useRouter()
-
-  if (!Map) {
-    try {
-      Map = dynamic(() => import('../components/Map'), {
-        ssr: false
-      })
-    } catch (err) {}
-  }
 
   const [onMobile, setMobile] = useState(null)
   useEffect(() => {
     if (onMobile === null) setMobile(isMobile())
   }, [onMobile])
 
-  const [hover, setHover] = useState('')
+  const [, setHover] = useState('')
 
-  const [items, setItems] = useState([])
+  const [items, setItems] = useState(() =>
+    everything.length ? everything : []
+  )
   const updateItems = (categories, query) => {
     let newItems = categories.length
       ? everything.filter(item => categories.includes(item.category))
@@ -76,51 +149,42 @@ export default function Index({ everything = [], menu, source }) {
           ...filter(newItems, query, { key: 'category' }),
           ...filter(newItems, query, { key: 'name' }),
           ...filter(newItems, query, { key: 'description' }),
-          ...filter(newItems, query, { key: 'link' })
+          ...filter(newItems, query, { key: 'url' })
         ])
       )
     setItems(newItems)
   }
 
-  const color = category => {
-    if (
-      hover === category ||
-      (categories.includes(category) && router.query.category)
-    )
-      return 'primary'
-    return 'secondary'
-  }
-
   const [categories, setCategories] = useState([])
-  const selectCategory = category => {
-    // this code is still written for multiple categories to be selected at once, but only one is selectable at a time
-    setCategories([category])
-    console.log('selecting', category, categories)
-    router.replace(buildRoute({ categories: [category], query }), undefined, {
+
+  // Update list state immediately and keep the URL in sync. Relying only on
+  // the router.query effect made filter clicks lag behind the URL change.
+  const applyRoute = ({
+    nextCategories = categories,
+    nextQuery = query,
+    push = false
+  } = {}) => {
+    setCategories(nextCategories)
+    setQuery(nextQuery)
+    updateItems(nextCategories, nextQuery)
+    const url = buildRoute({ categories: nextCategories, query: nextQuery })
+    const options = {
       ...(router.query.slug === 'home' && { shallow: true }),
       scroll: false
-    })
-  }
-  const removeCategory = category => {
-    setCategories(categories.filter(x => x !== category))
-    router.replace(
-      buildRoute({ categories: categories.filter(x => x !== category), query }),
-      undefined,
-      {
-        ...(router.query.slug === 'home' && { shallow: true }),
-        scroll: false
-      }
-    )
+    }
+    if (push) router.push(url, undefined, options)
+    else router.replace(url, undefined, options)
   }
 
+  const selectCategory = category => applyRoute({ nextCategories: [category] })
+
+  const removeCategory = category =>
+    applyRoute({ nextCategories: categories.filter(x => x !== category) })
+
+  const clearCategories = () => applyRoute({ nextCategories: [] })
+
   const [query, setQuery] = useState('')
-  const updateQuery = newQuery => {
-    setQuery(newQuery)
-    router.replace(buildRoute({ categories, query: newQuery }), undefined, {
-      shallow: true,
-      scroll: false
-    })
-  }
+  const updateQuery = newQuery => applyRoute({ nextQuery: newQuery })
 
   useEffect(() => {
     const queryCategories = router.query.category
@@ -133,365 +197,320 @@ export default function Index({ everything = [], menu, source }) {
     updateItems(queryCategories, queryQuery)
   }, [router.query])
 
-  return (
-    <Box sx={{ bg: 'sheet', minHeight: '100vh' }}>
-      <Box variant="wide" sx={{ position: 'relative', minHeight: '500px' }}>
-        <Flex
-          sx={{
-            p: [0, 4],
-            justifyContent: 'space-between',
-            position: 'relative',
-            zIndex: 600,
-            pointerEvents: 'none',
-            '@media screen and (max-width: 991.98px)': {
-              flexDirection: 'column-reverse'
-            }
-          }}
-        >
-          <Card
-            sx={{
-              background: 'rgba(255, 255, 255, 0.5)',
-              p: 4,
-              borderRadius: [0, 'default']
-            }}
-          >
-            <Heading
-              as="h1"
-              sx={{
-                fontSize: 6,
-                color: 'secondary',
-                textShadow: 'card',
-                pointerEvents: 'all',
-                lineHeight: ['0.95', 'default'],
-                mb: 2
-              }}
-            >
-              Hack Club Toolbox
-            </Heading>
-            <Heading
-              as="h3"
-              sx={{
-                fontSize: 4,
-                fontWeight: 400,
-                color: 'secondary',
-                textShadow: 'card',
-                pointerEvents: 'all'
-              }}
-            >
-              Tools for hacking, learning, and leading.
-            </Heading>
-          </Card>
-          <Box>
-            <Button
-              variant="cta"
-              as="a"
-              href="https://slack.hackclub.com/"
-              target="_blank"
-              sx={{
-                pointerEvents: 'all',
-                mt: 2,
-                mb: [3, 0],
-                '@media screen and (max-width: 991.98px)': {
-                  display: 'none'
-                }
-              }}
-            >
-              Join the Slack
-            </Button>
+  const isHome = everything.length > 0
 
-            <Button
-              variant="cta"
-              as="a"
-              href="https://apply.hackclub.com"
-              target="_blank"
+  return (
+    <Box sx={{ minHeight: '100vh', bg: 'background', color: 'text' }}>
+      <Nav />
+      <Hero compact={!isHome} />
+
+      <Box as="main" id="main">
+        {isHome && (
+          <Box
+            id="clubs"
+            sx={{
+              maxWidth: 'var(--max-width)',
+              mx: 'auto',
+              px: 'var(--gutter)',
+              pt: [5, 6]
+            }}
+          >
+            <Flex
               sx={{
-                pointerEvents: 'all',
-                mt: 2,
-                ml: 4,
-                mb: [3, 0],
-                '@media screen and (max-width: 991.98px)': {
-                  display: 'none'
-                }
+                alignItems: 'flex-end',
+                justifyContent: 'space-between',
+                gap: 3,
+                mb: 3,
+                flexWrap: 'wrap'
               }}
             >
-              Start Your Hack Club
-            </Button>
+              <Box>
+                <Text as="p" sx={eyebrowSx}>
+                  Club map
+                </Text>
+                <Heading as="h2" sx={sectionHeadingSx}>
+                  Find a Hack Club near you
+                </Heading>
+              </Box>
+              <Text
+                as="p"
+                sx={{ color: 'muted', maxWidth: '42ch', fontSize: 2, mb: 0 }}
+              >
+                Hundreds of teen-led coding clubs around the world. Double-click
+                the map to explore it full screen.
+              </Text>
+            </Flex>
+            <Map />
           </Box>
-        </Flex>
-        <Map />
-      </Box>
-      <Container sx={{ py: 4, position: 'relative' }}>
-        <Grid
-          columns={[1, '2fr 10fr']}
+        )}
+
+        <Box
+          id="resources"
           sx={{
-            '@media screen and (max-width: 991.98px)': {
-              display: 'block'
-            },
-            position: 'relative'
+            maxWidth: 'var(--max-width)',
+            mx: 'auto',
+            px: 'var(--gutter)',
+            pt: [5, 6],
+            pb: [6, 6]
           }}
         >
-          <Flex
-            sx={{
-              py: [0, 4],
-              mb: [4, 0],
-              '@media screen and (min-width: 991.98px)': {
-                display: 'none'
-              },
-              flexWrap: 'wrap',
-              gap: 1
-            }}
-          >
-            <Badge
-              as="a"
-              onClick={() =>
-                router.push(buildRoute({ categories: [], query }), undefined, {
-                  scroll: false
-                })
-              }
-              sx={{
-                cursor: 'pointer',
-                fontSize: 1,
-                bg: categories.length ? 'secondary' : 'primary',
-                px: 2,
-                py: 1,
-                borderRadius: 'default',
-                transition: 'color 0.2s'
-              }}
-            >
-              All
-            </Badge>
-            {menu.map((category, idx) => (
-              <Badge
-                as="a"
-                onClick={() =>
-                  categories.includes(category.category)
-                    ? removeCategory(category.category)
-                    : selectCategory(category.category)
-                }
-                key={idx}
-                sx={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  gap: 2,
-                  cursor: 'pointer',
-                  fontSize: 1,
-                  bg: color(category.category),
-                  px: 2,
-                  py: 1,
-                  borderRadius: 'default',
-                  transition: 'color 0.2s'
-                }}
-              >
-                <span>{category.category}</span>
-                {categories.includes(category.category) && <span>&times;</span>}
-              </Badge>
-            ))}
-          </Flex>
-          <Box
-            sx={{
-              py: [0, 4],
-              mb: [4, 0],
-              '@media screen and (max-width: 991.98px)': {
-                display: 'none'
-              },
-              '@media screen and (min-width: 992px)': {
-                position: 'sticky',
-                top: 0,
-                alignSelf: 'start'
-              }
-            }}
-          >
-            <Heading
-              as="h3"
-              sx={{
-                fontSize: 2,
-                textTransform: 'uppercase',
-                color: 'muted'
-              }}
-            >
-              Categories
-            </Heading>
-            <Flex
-              as="a"
-              onClick={() =>
-                router.push(buildRoute({ categories: [], query }), undefined, {
-                  scroll: false
-                })
-              }
-              sx={{
-                alignItems: 'center',
-                cursor: 'pointer',
-                gap: 2,
-                mt: 3,
-                color: categories.length ? 'secondary' : 'primary',
-                textDecoration: 'none',
-                transition: 'color 0.2s',
-                ':hover': {
-                  color: 'primary'
-                },
-                width: 'fit-content'
-              }}
-            >
-              <Flex
-                sx={{
-                  bg: 'smoke',
-                  color: 'secondary',
-                  p: 1,
-                  borderRadius: 6
-                }}
-              >
-                <Icon glyph="list" size={24} />
-              </Flex>
-              <Heading as="h4" sx={{ color: 'inherit', fontSize: 3 }}>
-                All
-              </Heading>
-            </Flex>
-            {menu.map((category, idx) => (
-              <Flex
-                as="a"
-                onClick={() =>
-                  categories.includes(category.category)
-                    ? removeCategory(category.category)
-                    : selectCategory(category.category)
-                }
-                key={idx}
-                sx={{
-                  alignItems: 'center',
-                  cursor: 'pointer',
-                  gap: 2,
-                  mt: 3,
-                  color: color(category.category),
-                  textDecoration: 'none',
-                  transition: 'color 0.2s',
-                  ':hover': {
-                    color: 'primary'
-                  },
-                  width: 'fit-content'
-                }}
-              >
-                <Flex
-                  sx={{
-                    bg: category.color,
-                    color: 'white',
-                    p: 1,
-                    borderRadius: 6
-                  }}
-                >
-                  <Icon glyph={category.icon} size={24} />
-                </Flex>
-                <Heading as="h4" sx={{ color: 'inherit', fontSize: 3 }}>
-                  {category.category}
-                </Heading>
-              </Flex>
-            ))}
-            <Flex
-              as="a"
-              href="https://github.com/hackclub/toolbox/issues"
-              target="_blank"
-              sx={{
-                alignItems: 'center',
-                gap: 2,
-                mt: 4,
-                color: 'secondary',
-                textDecoration: 'none',
-                transition: 'color 0.2s',
-                ':hover': {
-                  color: 'primary'
-                },
-                width: 'fit-content'
-              }}
-            >
-              <Flex
-                sx={{
-                  bg: 'smoke',
-                  color: 'secondary',
-                  p: 1,
-                  borderRadius: 6
-                }}
-              >
-                <Icon glyph="plus" size={24} />
-              </Flex>
-              <Heading as="h4" sx={{ color: 'inherit', fontSize: 3 }}>
-                Suggest
-              </Heading>
-            </Flex>
-          </Box>
-          <Box>
-            {everything.length === 0 ? (
+          {!isHome ? (
+            <Box sx={{ maxWidth: '780px', mx: 'auto' }}>
               <MDXContent
                 source={source}
                 categories={categories}
                 query={query}
               />
-            ) : (
-              <>
-                <Input
-                  placeholder="Search resources..."
-                  onChange={event => updateQuery(event.target.value)}
-                  sx={{
-                    border: '1px dashed',
-                    mb: 3,
-                    textAlign: ['left', 'left', 'left'],
-                    width: '100%',
-                    bg: 'sheet',
-                    fontSize: 2,
-                    px: [null, 3]
-                  }}
-                  value={query}
-                />
-                {items.length > 0 ? (
-                  <Grid columns={[1, 2, 3]} sx={{ gap: 3 }}>
-                    {items.map((item, idx) => {
-                      if (item.fancy)
+            </Box>
+          ) : (
+            <>
+              <Flex
+                sx={{
+                  display: ['flex', 'flex', 'none'],
+                  flexWrap: 'wrap',
+                  gap: 1,
+                  mb: 3
+                }}
+              >
+                <Box
+                  as="button"
+                  type="button"
+                  onClick={clearCategories}
+                  sx={chipSx(categories.length === 0)}
+                >
+                  All
+                </Box>
+                {menu.map((category, idx) => {
+                  const active = categories.includes(category.category)
+                  return (
+                    <Box
+                      as="button"
+                      type="button"
+                      key={idx}
+                      onClick={() =>
+                        active
+                          ? removeCategory(category.category)
+                          : selectCategory(category.category)
+                      }
+                      sx={chipSx(active)}
+                    >
+                      {category.category}
+                      {active && <span> &times;</span>}
+                    </Box>
+                  )
+                })}
+              </Flex>
+
+              <Grid
+                columns={['1fr', '1fr', '220px minmax(0, 1fr)']}
+                sx={{ gap: [4, 4, 4] }}
+              >
+                <Box sx={{ display: ['none', 'none', 'block'] }}>
+                  <Box sx={{ position: 'sticky', top: '88px' }}>
+                    <Box
+                      sx={{
+                        bg: 'surface',
+                        border: '1px solid',
+                        borderColor: 'border',
+                        borderRadius: 'var(--radius-card)',
+                        boxShadow: 'var(--shadow-card)',
+                        p: 3
+                      }}
+                    >
+                      <Text as="h3" sx={{ ...eyebrowSx, mb: 2 }}>
+                        Categories
+                      </Text>
+                      <SidebarItem
+                        active={categories.length === 0}
+                        onClick={clearCategories}
+                        icon="list"
+                        color="var(--red)"
+                        label="All"
+                      />
+                      {menu.map((category, idx) => (
+                        <SidebarItem
+                          key={idx}
+                          active={categories.includes(category.category)}
+                          onClick={() =>
+                            categories.includes(category.category)
+                              ? removeCategory(category.category)
+                              : selectCategory(category.category)
+                          }
+                          icon={category.icon}
+                          color={category.color}
+                          label={category.category}
+                        />
+                      ))}
+                      <Box
+                        sx={{
+                          borderTop: '1px solid',
+                          borderColor: 'border',
+                          mt: 3,
+                          pt: 3
+                        }}
+                      >
+                        <SidebarItem
+                          href="https://github.com/hackclub/toolbox/issues"
+                          target="_blank"
+                          rel="noopener"
+                          icon="plus"
+                          color="surfaceHover"
+                          iconColor="var(--foreground)"
+                          label="Suggest a resource"
+                        />
+                      </Box>
+                    </Box>
+                  </Box>
+                </Box>
+
+                <Box>
+                  <Flex
+                    sx={{
+                      alignItems: 'center',
+                      gap: 2,
+                      bg: 'surface',
+                      border: '1px solid',
+                      borderColor: 'border',
+                      borderRadius: 'var(--radius-pill)',
+                      px: 3,
+                      py: '10px',
+                      mb: 3,
+                      transition: `border-color var(--duration-base) ease, box-shadow var(--duration-base) ease`,
+                      ':focus-within': {
+                        borderColor: 'var(--red)',
+                        boxShadow: '0 0 0 3px rgba(236, 55, 80, 0.15)'
+                      }
+                    }}
+                  >
+                    <Box
+                      sx={{ color: 'muted', display: 'flex', flexShrink: 0 }}
+                    >
+                      <Icon glyph="search" size={20} color="currentColor" />
+                    </Box>
+                    <Input
+                      placeholder="Search resources…"
+                      aria-label="Search resources"
+                      onChange={event => updateQuery(event.target.value)}
+                      sx={{
+                        border: 'none',
+                        bg: 'transparent',
+                        p: 0,
+                        fontSize: 2,
+                        color: 'text',
+                        outline: 'none',
+                        boxShadow: 'none',
+                        flexGrow: 1,
+                        '::placeholder': { color: 'muted' },
+                        '&:focus': { boxShadow: 'none' }
+                      }}
+                      value={query}
+                    />
+                  </Flex>
+
+                  <Flex
+                    sx={{
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: 2,
+                      flexWrap: 'wrap',
+                      mb: 3
+                    }}
+                  >
+                    <Text sx={{ fontSize: 1, color: 'muted' }}>
+                      Showing{' '}
+                      <Box as="strong" sx={{ color: 'text' }}>
+                        {items.length}
+                      </Box>{' '}
+                      of {everything.length} resources
+                    </Text>
+                    {categories.length > 0 && (
+                      <Text sx={{ fontSize: 1, color: 'muted' }}>
+                        Filtered by {categories.join(', ')}
+                      </Text>
+                    )}
+                  </Flex>
+
+                  {items.length > 0 ? (
+                    <Grid
+                      sx={{
+                        gap: 3,
+                        gridTemplateColumns: '1fr',
+                        '@media screen and (min-width: 32em)': {
+                          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))'
+                        },
+                        '@media screen and (min-width: 64em)': {
+                          gridTemplateColumns: 'repeat(4, minmax(0, 1fr))'
+                        },
+                        '@media screen and (min-width: 90em)': {
+                          gridTemplateColumns: 'repeat(5, minmax(0, 1fr))'
+                        }
+                      }}
+                    >
+                      {items.map((item, idx) => {
+                        if (item.fancy)
+                          return (
+                            <FancyCard
+                              onMobile={onMobile}
+                              onHover={() => setHover(item.category)}
+                              onHoverLeave={() => setHover('')}
+                              key={idx}
+                              item={item}
+                              sx={{ height: '100%' }}
+                            />
+                          )
                         return (
-                          <FancyCard
+                          <InfoCard
                             onMobile={onMobile}
                             onHover={() => setHover(item.category)}
                             onHoverLeave={() => setHover('')}
                             key={idx}
                             item={item}
-                            sx={{
-                              height: '100%',
-                              '@media screen and (min-width: 64em)': {
-                                mb:
-                                  items[items.length - 1] === item
-                                    ? 6
-                                    : 'default'
-                              }
-                            }}
+                            categories={categories}
+                            query={query}
+                            sx={{ height: '100%' }}
                           />
                         )
-                      return (
-                        <InfoCard
-                          onMobile={onMobile}
-                          onHover={() => setHover(item.category)}
-                          onHoverLeave={() => setHover('')}
-                          key={idx}
-                          item={item}
-                          categories={categories}
-                          query={query}
-                          sx={{
-                            height: '100%',
-                            '@media screen and (min-width: 64em)': {
-                              mb:
-                                items[items.length - 1] === item ? 6 : 'default'
-                            }
-                          }}
-                        />
-                      )
-                    })}
-                  </Grid>
-                ) : (
-                  <Heading as="h1" sx={{ mt: 4 }}>
-                    Couldn't find what you were looking for. Try making a
-                    suggestion!
-                  </Heading>
-                )}
-              </>
-            )}
-          </Box>
-        </Grid>
-      </Container>
+                      })}
+                    </Grid>
+                  ) : (
+                    <Box
+                      sx={{
+                        bg: 'surface',
+                        border: '1px solid',
+                        borderColor: 'border',
+                        borderRadius: 'var(--radius-card)',
+                        boxShadow: 'var(--shadow-card)',
+                        p: [4, 5],
+                        textAlign: 'center'
+                      }}
+                    >
+                      <Heading as="h2" sx={{ fontSize: [3, 4], mb: 2 }}>
+                        No matches
+                      </Heading>
+                      <Text as="p" sx={{ color: 'muted', mb: 0 }}>
+                        Couldn't find what you were looking for. Try a different
+                        search or{' '}
+                        <Box
+                          as="a"
+                          href="https://github.com/hackclub/toolbox/issues"
+                          target="_blank"
+                          rel="noopener"
+                          sx={{ color: 'var(--red-text)', fontWeight: 600 }}
+                        >
+                          suggest a resource
+                        </Box>
+                        .
+                      </Text>
+                    </Box>
+                  )}
+                </Box>
+              </Grid>
+            </>
+          )}
+        </Box>
+      </Box>
+
+      <Footer />
     </Box>
   )
 }

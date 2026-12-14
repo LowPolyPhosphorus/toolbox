@@ -4,16 +4,23 @@ export default function Alert({ children }) {
   return (
     <React.Fragment>
       <style jsx>{`
-        .alert {
-          background: rgba(255, 250, 240, 1);
-          padding: 8px;
-          border-radius: 0.5rem;
-          color: rgba(156, 66, 33, 1);
-          margin-top: 0.5rem;
-          padding: 0.1rem 1rem;
+        .hc-alert {
+          background: rgba(241, 196, 15, 0.14);
+          border: 1px solid rgba(241, 196, 15, 0.45);
+          padding: 12px 16px;
+          border-radius: 12px;
+          color: var(--foreground);
+          margin: 1.25rem 0;
+        }
+        .hc-alert :global(a) {
+          color: var(--red-text);
+          font-weight: 600;
+        }
+        .hc-alert :global(p) {
+          margin: 0;
         }
       `}</style>
-      <div className="alert">{children}</div>
+      <div className="hc-alert">{children}</div>
     </React.Fragment>
   )
 }
