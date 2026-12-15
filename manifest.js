@@ -13,7 +13,7 @@ export default [
         descriptionColor: 'white',
         external: true,
         fancy: true,
-        url: 'https://hackclub.com/programs',
+        url: 'https://hackclub.com/api/v1/docs#description/introduction',
         forUseBy: 'everyone'
       },
       {
@@ -56,111 +56,6 @@ export default [
         url: 'https://vibes.hackclub.com',
         fancy: true
       },
-      // Limited-time YSWSs start here
-      {
-        name: 'Fabricate',
-        description:
-          'Learn engineering this fall with up to $500 in funding and the tools you need to build out your workshop',
-        img: '/cards/fabricate-logo.png',
-        imgSx: { transform: 'scale(2.5   )', transformOrigin: 'left center' },
-        background: '/cards/fabricate-bg.png',
-        titleColor: '#FFFFFF',
-        descriptionColor: '#ffffffdc',
-        arrowColor: '#FFFFFF',
-        external: true,
-        url: 'https://fabricate.hackclub.com/?utm_source=toolbox',
-        fancy: true
-      },
-      {
-        name: 'Scraps',
-        description: 'Make any type of project to roll for rewards!',
-        img: '/cards/scraps-logo.png',
-        background: '/cards/scraps-bg.png',
-        titleColor: '#000000',
-        descriptionColor: '#000000',
-        arrowColor: '#000000',
-        external: true,
-        url: 'https://scraps.hackclub.com/?utm_source=toolbox',
-        fancy: true
-      },
-      {
-        name: 'Crescent',
-        description:
-          'Four different challenges each week - pick a card, then ship something!',
-        img: '/cards/crescent-logo.png',
-        // Wide wordmark; scale it up visually without affecting layout
-        imgSx: { transform: 'scale(1.4)', transformOrigin: 'left center' },
-        background: '/cards/crescent-bg.avif',
-        titleColor: '#ecdec3',
-        descriptionColor: '#ecdec3',
-        arrowColor: '#ecdec3',
-        external: true,
-        url: 'https://crescent.hackclub.com/?utm_source=toolbox',
-        fancy: true
-      },
-      {
-        name: 'Forge',
-        description:
-          'Design and build hardware projects - get funding for parts and a ticket to Hackaday Supercon in LA',
-        img: '/cards/forge-logo.png',
-        imgSx: { transform: 'scale(1.4)', transformOrigin: 'left center' },
-        background: '/cards/forge-bg.png',
-        titleColor: '#ecdec3',
-        descriptionColor: '#ecdec3',
-        arrowColor: '#ecdec3',
-        external: true,
-        url: 'https://forge.hackclub.com/',
-        fancy: true
-      },
-      {
-        name: 'The Basics of ASICs',
-        description:
-          "Design a chip, we'll manufacture it and send you tools to test it. ",
-        img: '/cards/asic-logo.png',
-        imgSx: { transform: 'scale(1.4)', transformOrigin: 'left center' },
-        background: '/cards/asic-bg.png',
-        titleColor: '#cd2a89',
-        descriptionColor: '#fff',
-        arrowColor: '#fff',
-        external: true,
-        url: 'https://asic.hackclub.com/',
-        fancy: true
-      },
-      {
-        name: 'Keeb',
-        description:
-          'Keeb is a YSWS where you can make a keyboard from scratch. Start with nothing, design everything, add an optional twist, and build it yourself!',
-        img: '/cards/keeb_logo.png',
-        background: '#ae1e1e',
-        titleColor: '#ffffff',
-        descriptionColor: 'white',
-        external: true,
-        url: 'https://keeb.hackclub.com',
-        fancy: true
-      },
-      {
-        name: 'Hackcraft',
-        description: 'Make a Minecraft mod, get Minecraft or another game!',
-        img: '/cards/hackcraft.png',
-        background: '#30AE1F',
-        titleColor: '#FFFFFF',
-        descriptionColor: '#FFFFFF',
-        external: true,
-        url: 'https://hackcraft.hackclub.com/',
-        fancy: true
-      },
-      {
-        name: 'Carnival',
-        description: 'Build an extension, plugin, or widget get prizes',
-        img: '/cards/carnival.jpg',
-        background: '#f9dfbdff',
-        backgroundSize: '25px 25px, 25px 25px, 100%',
-        titleColor: '#5A0605',
-        descriptionColor: '#7B0907',
-        external: true,
-        url: 'https://carnival.hackclub.com/',
-        fancy: true
-      }
     ]
   },
   {
@@ -319,7 +214,7 @@ export default [
         description: "Hack Club's theme, using Theme UI",
         icon: 'grid',
         external: true,
-        url: 'https://theme.hackclub.com',
+        url: 'https://design.hackclub.com',
         forUseBy: 'everyone'
       },
       {
@@ -445,6 +340,15 @@ export default [
         icon: 'private-outline',
         external: 'true',
         url: 'https://auth.hackclub.com/'
+      },
+      {
+        name: 'VERT',
+        description:
+          "Convert images, video, audio, and documents between formats with Hack Club's free, open-source file converter",
+        icon: 'download',
+        external: true,
+        url: 'https://convert.hackclub.com',
+        forUseBy: 'everyone'
       }
     ]
   },
@@ -487,30 +391,12 @@ export default [
         forUseBy: 'leaders'
       },
       {
-        name: 'VERT',
-        description:
-          "Convert images, video, audio, and documents between formats with Hack Club's free, open-source file converter",
-        icon: 'download',
-        external: true,
-        url: 'https://convert.hackclub.com',
-        forUseBy: 'everyone'
-      },
-      {
         name: 'Starter Grant',
         description:
           'Build a website or logo for your club and get up to $100 in seed funding',
         icon: 'idea',
         external: true,
         url: 'https://startgrant.hackclub.com',
-        forUseBy: 'leaders'
-      },
-      {
-        name: 'Clubs Shop',
-        description:
-          'Redeem club coins for stickers, swag, hardware, grants, and more',
-        icon: 'sticker',
-        external: true,
-        url: 'https://clubs.hackclub.com/shop',
         forUseBy: 'leaders'
       },
       {
@@ -642,6 +528,15 @@ export default [
         icon: 'door-enter',
         external: true,
         url: 'https://clubs.hackclub.com',
+        forUseBy: 'leaders'
+      },
+      {
+        name: 'Clubs Shop',
+        description:
+          'Redeem club coins for stickers, swag, hardware, grants, and more',
+        icon: 'sticker',
+        external: true,
+        url: 'https://clubs.hackclub.com/shop',
         forUseBy: 'leaders'
       },
       {

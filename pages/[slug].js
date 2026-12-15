@@ -9,6 +9,7 @@ import FancyCard from '../components/FancyCard'
 import Nav from '../components/Nav'
 import Hero from '../components/Hero'
 import Footer from '../components/Footer'
+import Wave from '../components/Wave'
 import { filter } from 'fuzzaldrin'
 import { everything, categories } from '../lib/content'
 import MDXContent from '../components/mdx/MDXContent'
@@ -203,6 +204,9 @@ export default function Index({ everything = [], menu, source }) {
     <Box sx={{ minHeight: '100vh', bg: 'background', color: 'text' }}>
       <Nav />
       <Hero compact={!isHome} />
+      <Box sx={{ bg: 'var(--hc-red)', mt: '-1px', lineHeight: 0 }}>
+        <Wave fill="var(--hc-background)" />
+      </Box>
 
       <Box as="main" id="main">
         {isHome && (
@@ -440,9 +444,6 @@ export default function Index({ everything = [], menu, source }) {
                         },
                         '@media screen and (min-width: 64em)': {
                           gridTemplateColumns: 'repeat(4, minmax(0, 1fr))'
-                        },
-                        '@media screen and (min-width: 90em)': {
-                          gridTemplateColumns: 'repeat(5, minmax(0, 1fr))'
                         }
                       }}
                     >

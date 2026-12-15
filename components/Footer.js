@@ -1,205 +1,142 @@
-import { Box, Flex, Link, Text } from 'theme-ui'
 import Icon from '@hackclub/icons'
 import ThemeToggle from './ThemeToggle'
 
-const footerLinkSx = {
-  display: 'inline-block',
-  color: 'var(--cream)',
-  opacity: 0.75,
-  fontSize: 1,
-  textDecoration: 'none',
-  transition: `opacity var(--duration-base) ease, color var(--duration-base) ease`,
-  ':hover': { opacity: 1, color: '#ffffff', textDecoration: 'underline' }
-}
-
-const columnSx = {
-  fontFamily: 'body',
-  fontSize: '12px',
-  fontWeight: 600,
-  textTransform: 'uppercase',
-  letterSpacing: '0.2em',
-  mb: 2,
-  color: 'rgba(255,246,235,0.55)'
-}
-
 const columns = [
-  {
-    title: 'Explore',
-    links: [
-      { label: 'Resources', href: '/#resources' },
-      { label: 'Hackathons', href: '/?category=Hackathons' },
-      { label: 'Club map', href: '/#clubs' },
-      {
-        label: 'Suggest a resource',
-        href: 'https://github.com/hackclub/toolbox/issues',
-        external: true
-      }
-    ]
-  },
   {
     title: 'Hack Club',
     links: [
-      { label: 'hackclub.com', href: 'https://hackclub.com', external: true },
-      { label: 'Clubs', href: 'https://hackclub.com/clubs', external: true },
+      { label: 'Slack', href: 'https://hackclub.com/slack', external: true },
       {
-        label: 'HCB fiscal sponsorship',
-        href: 'https://hackclub.com/fiscal-sponsorship',
+        label: 'Workshops',
+        href: 'https://workshops.hackclub.com',
         external: true
       },
-      {
-        label: 'Donate',
-        href: 'https://hackclub.com/philanthropy',
-        external: true
-      }
-    ]
-  },
-  {
-    title: 'Community',
-    links: [
-      { label: 'Slack', href: 'https://slack.hackclub.com', external: true },
-      { label: 'GitHub', href: 'https://github.com/hackclub', external: true },
       {
         label: 'Scrapbook',
         href: 'https://scrapbook.hackclub.com',
         external: true
       },
       {
-        label: 'Events',
-        href: 'https://events.hackclub.com',
+        label: 'Code of Conduct',
+        href: 'https://hackclub.com/conduct/',
         external: true
       }
+    ]
+  },
+  {
+    title: 'Resources',
+    links: [
+      {
+        label: 'Brand guide',
+        href: 'https://hackclub.com/brand/',
+        external: true
+      },
+      { label: 'Press', href: 'https://hackclub.com/press/', external: true },
+      {
+        label: 'Philosophy',
+        href: 'https://hackclub.com/philosophy/',
+        external: true
+      },
+      { label: 'Team', href: 'https://hackclub.com/team/', external: true }
     ]
   }
 ]
 
-export default function Footer() {
-  return (
-    <Box
-      as="footer"
-      sx={{
-        bg: 'var(--footer-bg)',
-        color: 'var(--cream)',
-        mt: 0,
-        px: 'var(--gutter)',
-        pt: ['64px', '96px', '120px'],
-        pb: ['40px', '48px', '60px']
-      }}
-    >
-      <Box sx={{ maxWidth: 'var(--max-width)', mx: 'auto' }}>
-        <Flex
-          sx={{
-            justifyContent: 'space-between',
-            alignItems: 'flex-start',
-            gap: [5, 6],
-            flexWrap: 'wrap'
-          }}
-        >
-          <Box sx={{ maxWidth: '36ch' }}>
-            <Flex sx={{ alignItems: 'center', gap: 2 }}>
-              <Box
-                as="img"
-                src="https://assets.hackclub.com/icon-rounded.svg"
-                alt=""
-                aria-hidden="true"
-                sx={{ width: 34, height: 34 }}
-              />
-              <Text
-                sx={{
-                  fontFamily: 'heading',
-                  fontWeight: 400,
-                  fontSize: 4,
-                  lineHeight: 1
-                }}
-              >
-                Toolbox
-              </Text>
-            </Flex>
-            <Text
-              as="p"
-              sx={{
-                mt: 3,
-                color: 'rgba(255,246,235,0.7)',
-                fontSize: 2,
-                lineHeight: 1.5
-              }}
-            >
-              A collection of tools, resources, and programs for Hack Clubbers
-              around the world.
-            </Text>
-            <Text
-              as="p"
-              sx={{
-                mt: 2,
-                color: 'rgba(255,246,235,0.45)',
-                fontSize: 1
-              }}
-            >
-              For teens, by teens.
-            </Text>
-          </Box>
+const socials = [
+  { label: 'GitHub', href: 'https://github.com/hackclub', glyph: 'github' },
+  {
+    label: 'YouTube',
+    href: 'https://www.youtube.com/c/HackClubHQ',
+    glyph: 'youtube'
+  },
+  {
+    label: 'Instagram',
+    href: 'https://www.instagram.com/starthackclub',
+    glyph: 'instagram'
+  },
+  { label: 'Email', href: 'mailto:team@hackclub.com', glyph: 'email' }
+]
 
-          <Flex sx={{ gap: [5, 6], flexWrap: 'wrap' }}>
+export default function Footer() {
+  const year = new Date().getFullYear()
+
+  return (
+    <footer className="hc-footer">
+      <div className="hc-footer-inner">
+        <div className="hc-footer-top">
+          <div className="hc-footer-brand">
+            <a
+              className="hc-footer-logo"
+              href="https://hackclub.com"
+              aria-label="Hack Club"
+            >
+              <img
+                src="https://assets.hackclub.com/flag-standalone-bw.svg"
+                alt="Hack Club"
+              />
+            </a>
+            <div className="hc-footer-about">
+              <p>For teens, by teens.</p>
+            </div>
+            <div className="hc-footer-social">
+              {socials.map(social => (
+                <a
+                  key={social.label}
+                  href={social.href}
+                  aria-label={social.label}
+                  target={social.href.startsWith('http') ? '_blank' : undefined}
+                  rel={
+                    social.href.startsWith('http')
+                      ? 'noopener noreferrer'
+                      : undefined
+                  }
+                >
+                  <Icon glyph={social.glyph} size={48} color="currentColor" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div className="hc-footer-columns">
             {columns.map(column => (
-              <Box key={column.title}>
-                <Text as="h2" sx={columnSx}>
-                  {column.title}
-                </Text>
-                <Flex sx={{ flexDirection: 'column', gap: 1 }}>
+              <div className="hc-footer-column" key={column.title}>
+                <h2>{column.title}</h2>
+                <div className="hc-footer-links">
                   {column.links.map(link => (
-                    <Link
+                    <a
                       key={link.label}
                       href={link.href}
-                      {...(link.external && {
-                        target: '_blank',
-                        rel: 'noopener'
-                      })}
-                      sx={footerLinkSx}
+                      target={link.external ? '_blank' : undefined}
+                      rel={link.external ? 'noopener noreferrer' : undefined}
                     >
                       {link.label}
-                    </Link>
+                    </a>
                   ))}
-                </Flex>
-              </Box>
+                </div>
+              </div>
             ))}
-          </Flex>
-        </Flex>
+          </div>
+        </div>
 
-        <Flex
-          sx={{
-            mt: [6, 7],
-            pt: 4,
-            borderTop: '1px solid',
-            borderColor: 'rgba(255,255,255,0.12)',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 3,
-            flexWrap: 'wrap'
-          }}
-        >
-          <Text
-            sx={{
-              fontSize: '13px',
-              color: 'rgba(255,246,235,0.5)',
-              maxWidth: '70ch'
-            }}
-          >
-            © 2026 Hack Club. Registered under The Hack Foundation, a 501(c)(3)
-            nonprofit (EIN: 81-2908499).
-          </Text>
-          <Flex sx={{ alignItems: 'center', gap: 3 }}>
+        <div className="hc-footer-bottom">
+          <div className="hc-footer-legal">
+            <p>
+              {'\u00A9'} {year} Hack Club. Registered under{' '}
+              <a
+                href="https://the.hackfoundation.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                The Hack Foundation
+              </a>
+              , a 501(c)(3) nonprofit (EIN: 81-2908499).
+            </p>
+          </div>
+          <div className="hc-footer-end">
             <ThemeToggle variant="footer" />
-            <Link
-              href="https://github.com/hackclub/toolbox"
-              target="_blank"
-              rel="noopener"
-              aria-label="Toolbox on GitHub"
-              sx={{ ...footerLinkSx, display: 'flex', alignItems: 'center' }}
-            >
-              <Icon glyph="github" size={18} color="currentColor" />
-            </Link>
-          </Flex>
-        </Flex>
-      </Box>
-    </Box>
+          </div>
+        </div>
+      </div>
+    </footer>
   )
 }

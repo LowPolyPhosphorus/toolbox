@@ -1,4 +1,4 @@
-import { Box, Flex, Heading, Text, Button } from 'theme-ui'
+import { Box, Flex, Heading, Text } from 'theme-ui'
 import Icon from '@hackclub/icons'
 
 export default function Hero({ compact = false }) {
@@ -8,8 +8,8 @@ export default function Hero({ compact = false }) {
       sx={{
         position: 'relative',
         overflow: 'hidden',
-        color: 'var(--cream)',
-        bg: 'var(--red)',
+        color: 'var(--hc-cream)',
+        bg: 'var(--hc-red)',
         backgroundImage:
           'radial-gradient(circle at 82% 18%, rgba(255,246,235,0.16), transparent 42%), radial-gradient(circle at 8% 92%, rgba(0,0,0,0.14), transparent 48%)'
       }}
@@ -22,7 +22,7 @@ export default function Hero({ compact = false }) {
           mx: 'auto',
           px: 'var(--gutter)',
           pt: compact ? ['48px', '64px'] : ['112px', '144px', '168px'],
-          pb: compact ? ['48px', '64px'] : ['64px', '80px', '96px']
+          pb: compact ? ['56px', '72px'] : ['72px', '96px', '112px']
         }}
       >
         <Flex sx={{ alignItems: 'center', gap: 2, mb: [3, 4] }}>
@@ -39,7 +39,7 @@ export default function Hero({ compact = false }) {
               fontWeight: 600,
               letterSpacing: '0.26em',
               textTransform: 'uppercase',
-              color: 'var(--cream)'
+              color: 'var(--hc-cream)'
             }}
           >
             Hack Club
@@ -51,10 +51,10 @@ export default function Hero({ compact = false }) {
           sx={{
             fontFamily: 'heading',
             fontWeight: 400,
-            color: 'var(--cream)',
+            color: 'var(--hc-cream)',
             fontSize: compact
               ? 'clamp(2.2rem, 4vw, 3.4rem)'
-              : 'clamp(3.25rem, 10vw, 5.625rem)',
+              : 'clamp(3.25rem, 12vw, 5.625rem)',
             lineHeight: 0.92,
             letterSpacing: '-0.02em',
             maxWidth: '14ch'
@@ -68,9 +68,9 @@ export default function Hero({ compact = false }) {
           sx={{
             mt: [3, 4],
             mb: 0,
-            fontSize: compact ? [2, 3] : [2, 3],
+            fontSize: compact ? [2, 3] : ['18px', '20px'],
             lineHeight: 1.5,
-            color: 'var(--cream)',
+            color: 'var(--hc-cream)',
             maxWidth: '46ch'
           }}
         >
@@ -78,31 +78,24 @@ export default function Hero({ compact = false }) {
         </Text>
 
         {!compact && (
-          <Flex sx={{ mt: [4, 5], gap: 2, flexWrap: 'wrap' }}>
-            <Button
-              as="a"
+          <Flex sx={{ mt: [4, 5], gap: 3, flexWrap: 'wrap' }}>
+            <a
+              className="hc-button hc-button--cream"
               href="https://slack.hackclub.com/"
               target="_blank"
-              rel="noopener"
-              variant="heroPrimary"
+              rel="noopener noreferrer"
             >
               Join the Slack
-              <Icon
-                glyph="slack"
-                size={18}
-                color="currentColor"
-                style={{ marginLeft: 8 }}
-              />
-            </Button>
-            <Button
-              as="a"
+              <Icon glyph="slack" size={20} color="currentColor" />
+            </a>
+            <a
+              className="hc-button hc-button--ghost-light"
               href="https://apply.hackclub.com"
               target="_blank"
-              rel="noopener"
-              variant="heroGhost"
+              rel="noopener noreferrer"
             >
               Start Your Hack Club
-            </Button>
+            </a>
           </Flex>
         )}
       </Box>

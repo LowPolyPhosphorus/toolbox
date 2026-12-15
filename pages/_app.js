@@ -4,8 +4,10 @@ import Head from 'next/head'
 import { ThemeProvider } from 'theme-ui'
 import { SessionProvider } from 'next-auth/react'
 import Plausible from '../components/Plausible'
+import '@hackclub/tokens/tokens.css'
 import '../public/scrollbar.css'
 import '../styles/globals.css'
+import '../styles/hackclub-components.css'
 
 const toolboxTheme = {
   ...theme,

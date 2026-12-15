@@ -15,6 +15,7 @@ function applyTheme(mode) {
   const root = document.documentElement
   const isDark = mode === 'dark' || (mode === 'system' && systemPrefersDark())
   root.classList.toggle('dark', isDark)
+  root.dataset.theme = isDark ? 'dark' : 'light'
   root.style.colorScheme = isDark ? 'dark' : 'light'
   try {
     root.dataset.hcSiteTheme = mode

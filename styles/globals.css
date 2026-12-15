@@ -68,59 +68,58 @@
   font-display: swap;
 }
 
+/* Semantic aliases point at the official @hackclub/tokens custom properties.
+   tokens.css is imported before this file in pages/_app.js. */
 :root {
-  --background: #ffffff;
-  --foreground: #17171d;
-  --surface: #f9fafc;
-  --surface-hover: #f1f2f5;
-  --border: rgba(0, 0, 0, 0.08);
-  --muted: rgba(23, 23, 29, 0.7);
+  --background: var(--hc-background);
+  --foreground: var(--hc-foreground);
+  --surface: var(--hc-surface);
+  --surface-hover: var(--hc-surface-hover);
+  --border: var(--hc-border);
+  --muted: var(--hc-muted);
   --scrollbar: rgba(23, 23, 29, 0.25);
-  --shadow-dd: 0 8px 32px rgba(0, 0, 0, 0.13);
-  --nav-bg: rgba(255, 255, 255, 0.82);
-  --red: #ec3750;
-  --red-text: #be1e3a;
-  --orange: #ff8c37;
-  --yellow: #f1c40f;
-  --green: #33d6a6;
-  --cyan: #5bc0de;
-  --blue: #338eda;
-  --purple: #a633d6;
-  --ink: #17171d;
-  --paper: #ffffff;
-  --cream: #fff6eb;
-  --footer-bg: #000000;
-  --font-phantom:
-    'Phantom Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
-    Roboto, sans-serif;
-  --font-display: 'Zarathustra', 'Iowan Old Style', Georgia, serif;
-  --max-width: 1440px;
-  --gutter: clamp(16px, 6vw, 80px);
-  --nav-height: 80px;
-  --section-y: clamp(80px, 12vw, 160px);
-  --radius-card: 16px;
-  --radius-pill: 9999px;
-  --shadow-card: 0 2px 16px rgba(0, 0, 0, 0.1);
-  --shadow-raised: 0 20px 50px rgba(91, 52, 18, 0.08);
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-playful: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  --duration-base: 200ms;
-  --duration-medium: 300ms;
+  --shadow-dd: var(--hc-shadow-popover);
+  --nav-bg: var(--hc-nav-bg);
+  --red: var(--hc-red);
+  --red-text: var(--hc-red-text);
+  --orange: var(--hc-orange);
+  --yellow: var(--hc-yellow);
+  --green: var(--hc-green);
+  --cyan: var(--hc-cyan);
+  --blue: var(--hc-blue);
+  --purple: var(--hc-purple);
+  --ink: var(--hc-ink);
+  --paper: var(--hc-paper);
+  --cream: var(--hc-cream);
+  --footer-bg: var(--hc-black);
+  --font-phantom: var(--hc-font-sans);
+  --font-display: var(--hc-font-display);
+  --max-width: 1360px;
+  --gutter: var(--hc-gutter);
+  --nav-height: var(--hc-nav-height);
+  --section-y: var(--hc-section-y);
+  --radius-card: var(--hc-radius-card);
+  --radius-pill: var(--hc-radius-pill);
+  --shadow-card: var(--hc-shadow-card);
+  --shadow-raised: var(--hc-shadow-raised);
+  --ease-out: var(--hc-ease-out);
+  --ease-playful: var(--hc-ease-playful);
+  --duration-base: var(--hc-duration-base);
+  --duration-medium: var(--hc-duration-medium);
   color-scheme: light;
 }
 
 html.dark {
-  --background: #17171d;
-  --foreground: #fff6eb;
-  --surface: #1f1f27;
-  --surface-hover: #2a2a33;
-  --border: rgba(255, 255, 255, 0.08);
-  --muted: rgba(255, 246, 235, 0.7);
+  --hc-background: #17171d;
+  --hc-foreground: #fff6eb;
+  --hc-surface: #1f1f27;
+  --hc-surface-hover: #2a2a33;
+  --hc-border: rgba(255, 255, 255, 0.08);
+  --hc-muted: rgba(255, 246, 235, 0.7);
+  --hc-nav-bg: rgba(23, 23, 29, 0.82);
+  --hc-red-text: #ff5c72;
+  --hc-shadow-popover: 0 8px 32px rgba(0, 0, 0, 0.6);
   --scrollbar: rgba(255, 246, 235, 0.25);
-  --shadow-dd: 0 8px 32px rgba(0, 0, 0, 0.6);
-  --nav-bg: rgba(23, 23, 29, 0.82);
-  --red-text: #ff5c72;
-  --footer-bg: #000000;
   --shadow-card: 0 2px 16px rgba(0, 0, 0, 0.45);
   --shadow-raised: 0 20px 50px rgba(0, 0, 0, 0.5);
   color-scheme: dark;

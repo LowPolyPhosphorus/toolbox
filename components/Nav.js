@@ -1,37 +1,30 @@
 import { useEffect, useState } from 'react'
-import { Box, Flex, Link, Button } from 'theme-ui'
+import { Box } from 'theme-ui'
 import Icon from '@hackclub/icons'
 import ThemeToggle from './ThemeToggle'
-
-const navLinkSx = {
-  fontSize: 2,
-  fontWeight: 400,
-  color: 'muted',
-  textDecoration: 'none',
-  px: 2,
-  py: 1,
-  borderRadius: 'var(--radius-pill)',
-  transition: `color var(--duration-base) ease, background-color var(--duration-base) ease`,
-  whiteSpace: 'nowrap',
-  ':hover': { color: 'var(--foreground)', background: 'surface' }
-}
-
-const mobileLinkSx = {
-  ...navLinkSx,
-  display: 'block',
-  fontSize: 3,
-  px: 2,
-  py: 2
-}
 
 const links = [
   { label: 'Resources', href: '/#resources' },
   { label: 'Hackathons', href: '/?category=Hackathons' },
-  { label: 'Clubs', href: '/#clubs' }
+  { label: 'Clubs', href: '/#clubs' },
+  {
+    label: 'GitHub',
+    href: 'https://github.com/hackclub/toolbox',
+    external: true,
+    icon: 'github'
+  }
 ]
 
 export default function Nav() {
   const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   useEffect(() => {
     if (!open) return
@@ -42,199 +35,87 @@ export default function Nav() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [open])
 
+  useEffect(() => {
+    document.documentElement.style.overflow = open ? 'hidden' : ''
+    return () => {
+      document.documentElement.style.overflow = ''
+    }
+  }, [open])
+
   return (
     <Box
       as="header"
-      sx={{
-        position: 'sticky',
-        top: 0,
-        zIndex: 1000,
-        bg: 'var(--nav-bg)',
-        backdropFilter: 'saturate(180%) blur(18px)',
-        WebkitBackdropFilter: 'saturate(180%) blur(18px)',
-        borderBottom: '1px solid',
-        borderColor: 'border'
-      }}
+      className="hc-nav"
+      data-sticky="true"
+      data-scrolled={scrolled ? 'true' : 'false'}
+      data-open={open ? 'true' : 'false'}
     >
-      <Box
-        as="a"
-        href="#resources"
-        sx={{
-          position: 'absolute',
-          left: 3,
-          top: 2,
-          zIndex: 2000,
-          transform: 'translateY(-200%)',
-          bg: 'var(--red)',
-          color: '#ffffff',
-          fontWeight: 600,
-          fontSize: 1,
-          textDecoration: 'none',
-          px: 3,
-          py: 2,
-          borderRadius: 'var(--radius-pill)',
-          transition: 'transform .15s',
-          ':focus': { transform: 'translateY(0)' }
-        }}
-      >
+      <a className="hc-skip" href="#resources">
         Skip to resources
-      </Box>
+      </a>
 
-      <Flex
-        sx={{
-          maxWidth: 'var(--max-width)',
-          mx: 'auto',
-          height: [64, 72, 80],
-          px: ['16px', '24px', '32px'],
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 3
-        }}
-      >
-        <Link
-          href="/"
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 2,
-            textDecoration: 'none',
-            color: 'text',
-            flexShrink: 0
+      <div className="hc-nav-bar">
+        <a className="hc-nav-logo" href="/">
+          <img
+            src="https://assets.hackclub.com/flag-standalone.svg"
+            alt="Hack Club"
+          />
+          <span>Toolbox</span>
+        </a>
+
+        <button
+          className="hc-nav-toggle"
+          type="button"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          aria-expanded={open ? 'true' : 'false'}
+          aria-controls="hc-nav-menu"
+          onClick={() => setOpen(value => !value)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+
+        <nav
+          className="hc-nav-menu"
+          id="hc-nav-menu"
+          aria-label="Main"
+          onClick={event => {
+            const anchor = event.target.closest && event.target.closest('a')
+            if (anchor) setOpen(false)
           }}
         >
-          <Box
-            as="img"
-            src="https://assets.hackclub.com/icon-rounded.svg"
-            alt="Hack Club"
-            sx={{ width: [30, 34], height: [30, 34], display: 'block' }}
-          />
-          <Box
-            as="span"
-            sx={{
-              fontFamily: 'heading',
-              fontWeight: 400,
-              fontSize: [3, 3, 4],
-              letterSpacing: '-0.02em',
-              lineHeight: 1
-            }}
-          >
-            Toolbox
-          </Box>
-        </Link>
-
-        <Flex sx={{ alignItems: 'center', gap: [1, 2] }}>
           {links.map(link => (
-            <Link
+            <a
               key={link.href}
               href={link.href}
-              sx={{
-                ...navLinkSx,
-                display: ['none', 'none', 'none', 'inline-flex']
-              }}
+              className={link.icon ? 'hc-nav-github' : undefined}
+              target={link.external ? '_blank' : undefined}
+              rel={link.external ? 'noopener noreferrer' : undefined}
+              aria-label={link.icon ? 'Toolbox on GitHub' : undefined}
             >
-              {link.label}
-            </Link>
+              {link.icon ? (
+                <Icon glyph={link.icon} size={24} color="currentColor" />
+              ) : (
+                link.label
+              )}
+            </a>
           ))}
-          <Link
-            href="https://github.com/hackclub/toolbox"
-            target="_blank"
-            rel="noopener"
-            aria-label="Toolbox on GitHub"
-            sx={{
-              ...navLinkSx,
-              display: ['none', 'inline-flex', 'inline-flex'],
-              px: 1
-            }}
-          >
-            <Icon glyph="github" size={20} color="currentColor" />
-          </Link>
-          <Button
-            as="a"
+
+          <a
+            className="hc-button hc-button--sm hc-button--red"
             href="https://slack.hackclub.com/"
             target="_blank"
-            rel="noopener"
-            variant="brandSmall"
-            sx={{ display: ['none', 'inline-flex', 'inline-flex'] }}
+            rel="noopener noreferrer"
           >
-            Join Slack
-          </Button>
-          <ThemeToggle />
-          <Box
-            as="button"
-            type="button"
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            onClick={() => setOpen(value => !value)}
-            sx={{
-              display: ['inline-flex', 'inline-flex', 'inline-flex', 'none'],
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 40,
-              height: 40,
-              p: 0,
-              border: 'none',
-              borderRadius: 'var(--radius-pill)',
-              bg: open ? 'surface' : 'transparent',
-              color: 'text',
-              cursor: 'pointer',
-              ':hover': { bg: 'surface' }
-            }}
-          >
-            <Icon
-              glyph={open ? 'view-close' : 'menu'}
-              size={24}
-              color="currentColor"
-            />
-          </Box>
-        </Flex>
-      </Flex>
+            Join community
+          </a>
 
-      {open && (
-        <Box
-          id="mobile-menu"
-          sx={{
-            display: ['block', 'block', 'block', 'none'],
-            borderTop: '1px solid',
-            borderColor: 'border',
-            bg: 'background',
-            px: 'var(--gutter)',
-            py: 3
-          }}
-        >
-          <Flex sx={{ flexDirection: 'column', gap: 1 }}>
-            {links.map(link => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                sx={mobileLinkSx}
-              >
-                {link.label}
-              </Link>
-            ))}
-            <Link
-              href="https://github.com/hackclub/toolbox"
-              target="_blank"
-              rel="noopener"
-              onClick={() => setOpen(false)}
-              sx={mobileLinkSx}
-            >
-              Toolbox on GitHub
-            </Link>
-            <Button
-              as="a"
-              href="https://slack.hackclub.com/"
-              target="_blank"
-              rel="noopener"
-              variant="brandSmall"
-              sx={{ mt: 2, alignSelf: 'flex-start' }}
-            >
-              Join Slack
-            </Button>
-          </Flex>
-        </Box>
-      )}
+          <span className="hc-nav-end">
+            <ThemeToggle />
+          </span>
+        </nav>
+      </div>
     </Box>
   )
 }
