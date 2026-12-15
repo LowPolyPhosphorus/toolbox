@@ -184,30 +184,12 @@ export default [
         descriptionColor: '#18181C'
       },
       {
-        name: 'Slack Community',
-        description:
-          'Be part of a fun, technically-diverse and supportive community on Slack',
-        icon: 'slack',
-        external: true,
-        url: 'https://hackclub.com/slack',
-        forUseBy: 'everyone'
-      },
-      {
         name: 'DNS',
         description: 'Redeem a free dino.icu subdomain',
         icon: 'web',
         external: true,
         url: 'https://github.com/hackclub/dns',
         forUseBy: 'clubbers'
-      },
-      {
-        name: 'Theme Starter',
-        description:
-          'A sample Next.js project for getting started with MDX, Theme UI, & Hack Club Theme',
-        icon: 'help',
-        external: true,
-        url: 'https://github.com/hackclub/theme-starter',
-        forUseBy: 'everyone'
       },
       {
         name: 'Theme',
@@ -391,15 +373,6 @@ export default [
         forUseBy: 'leaders'
       },
       {
-        name: 'Starter Grant',
-        description:
-          'Build a website or logo for your club and get up to $100 in seed funding',
-        icon: 'idea',
-        external: true,
-        url: 'https://startgrant.hackclub.com',
-        forUseBy: 'leaders'
-      },
-      {
         name: 'HCB Perks',
         description:
           '1Password credit, a free domain, Google Workspace, stickers, and discounted insurance for HCB organizations. Sign in to your HCB dashboard to redeem.',
@@ -510,6 +483,15 @@ export default [
         icon: 'bag',
         external: true,
         url: 'https://merch.hackclub.com',
+        forUseBy: 'leaders'
+      },
+      {
+        name: 'Starter Grant',
+        description:
+          'Build a website or logo for your club and get up to $100 in seed funding',
+        icon: 'idea',
+        external: true,
+        url: 'https://startgrant.hackclub.com',
         forUseBy: 'leaders'
       },
       {
