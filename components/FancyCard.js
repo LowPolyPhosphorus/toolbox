@@ -2,147 +2,226 @@ import { Badge, Box, Heading, Image, Text } from 'theme-ui'
 import Icon from '@hackclub/icons'
 import { useEffect, useMemo, useState } from 'react'
 
-// Precomputed "dumped bucket" pile: each image drops once from above the card
-// and lands in a deterministic pile. No z-index/3D tricks: DOM order means
-// later pieces land on top. Positions are precomputed so pieces stack (real
-// pile), not behind each other.
-const FALLING_PATH = [
-  {
-    left: '6%',
-    w: '58%',
-    rotate: -10,
-    drop: -360,
-    land: -10,
-    x: -8,
-    delay: 0.0
-  },
-  {
-    left: '34%',
-    w: '54%',
-    rotate: 8,
-    drop: -390,
-    land: -4,
-    x: 10,
-    delay: 0.16
-  },
-  {
-    left: '10%',
-    w: '56%',
-    rotate: -4,
-    drop: -430,
-    land: 22,
-    x: -6,
-    delay: 0.32
-  },
-  {
-    left: '38%',
-    w: '52%',
-    rotate: 12,
-    drop: -470,
-    land: 38,
-    x: 12,
-    delay: 0.48
-  },
-  {
-    left: '4%',
-    w: '54%',
-    rotate: -13,
-    drop: -510,
-    land: 62,
-    x: -10,
-    delay: 0.64
-  },
-  { left: '32%', w: '56%', rotate: 5, drop: -550, land: 78, x: 8, delay: 0.8 },
-  {
-    left: '14%',
-    w: '52%',
-    rotate: -7,
-    drop: -590,
-    land: 102,
-    x: -4,
-    delay: 0.96
-  },
-  {
-    left: '26%',
-    w: '54%',
-    rotate: 10,
-    drop: -630,
-    land: 122,
-    x: 6,
-    delay: 1.12
-  }
+// "Dumped bucket of legos" pile: exactly the 4 images, each falls once.
+// Simple 2D hitbox pile (AABB): pieces fall with gravity and land on the
+// floor or on top of pieces they overlap. No z-axis / no behind-layering:
+// DOM order means later pieces render on top, and collision resolves by
+// resting the falling piece on the piece it hits.
+const DUMP = [
+  { left: 8, w: 56, rot: -10, vx: 3, delay: 0 },
+  { left: 36, w: 52, rot: 9, vx: -2, delay: 0.18 },
+  { left: 14, w: 54, rot: -5, vx: 2, delay: 0.36 },
+  { left: 28, w: 52, rot: 11, vx: -2, delay: 0.54 }
 ]
 
 const FallingCollage = ({ images }) => {
-  const tiles = useMemo(() => {
-    if (!Array.isArray(images) || images.length === 0) return []
-    return FALLING_PATH.map((pos, i) => ({
-      ...pos,
-      src: images[i % images.length],
-      key: `cad-${i}`
-    }))
+  const [sizes, setSizes] = useState({})
+  const [box, setBox] = useState({ w: 340, h: 220 })
+  const [pos, setPos] = useState(null)
+  const roRef = useState({ current: null })[0]
+
+  const srcs = useMemo(
+    () => (Array.isArray(images) ? images.slice(0, 4) : []),
+    [images]
+  )
+  const tiles = useMemo(
+    () =>
+      DUMP.slice(0, srcs.length).map((d, i) => ({
+        ...d,
+        src: srcs[i],
+        i,
+        key: 'cad-' + i
+      })),
+    [srcs]
+  )
+
+  useEffect(() => {
+    setSizes({})
+    setPos(null)
   }, [images])
+
+  const onBox = node => {
+    if (!node || typeof ResizeObserver === 'undefined') return
+    if (roRef.current) return
+    const ro = new ResizeObserver(entries => {
+      const r = entries[0] && entries[0].contentRect
+      if (r && r.width && r.height)
+        setBox(b =>
+          Math.abs(b.w - r.width) < 1 && Math.abs(b.h - r.height) < 1
+            ? b
+            : { w: r.width, h: r.height }
+        )
+    })
+    ro.observe(node)
+    roRef.current = ro
+  }
+
+  const ready = tiles.length > 0 && Object.keys(sizes).length === tiles.length
+
+  useEffect(() => {
+    if (!ready) return
+    let raf = 0
+    let stopped = false
+    const W = box.w || 340
+    const H = box.h || 220
+    const floorY = H - 8
+
+    const bodies = tiles.map((t, i) => {
+      const aspect = sizes[t.i] || 16 / 10
+      const w = (t.w / 100) * W
+      const h = w / aspect
+      return {
+        i,
+        x: (t.left / 100) * W,
+        y: -h - 40 - i * 80,
+        w,
+        h,
+        vx: t.vx,
+        vy: 0,
+        rot: t.rot,
+        vr: t.rot * 0.02,
+        delay: t.delay,
+        settled: false
+      }
+    })
+
+    const startedAt = performance.now()
+    const step = now => {
+      if (stopped) return
+      const tSec = (now - startedAt) / 1000
+      let allSettled = true
+
+      for (let i = 0; i < bodies.length; i++) {
+        const b = bodies[i]
+        if (b.settled) continue
+        if (tSec < b.delay) {
+          allSettled = false
+          continue
+        }
+        b.vy += 1.1
+        b.x += b.vx * 0.16
+        b.y += b.vy
+        b.rot += b.vr
+
+        if (b.x < -8) {
+          b.x = -8
+          b.vx *= -0.25
+        }
+        if (b.x + b.w > W + 8) {
+          b.x = W + 8 - b.w
+          b.vx *= -0.25
+        }
+
+        if (b.y + b.h >= floorY) {
+          b.y = floorY - b.h
+          b.vy = 0
+          b.vx = 0
+          b.vr = 0
+          b.settled = true
+        }
+
+        for (let j = 0; j < i; j++) {
+          const p = bodies[j]
+          const overlap = Math.min(b.x + b.w, p.x + p.w) - Math.max(b.x, p.x)
+          if (overlap > b.w * 0.2) {
+            const top = p.y - b.h + 10
+            if (b.y >= top && b.y <= p.y + p.h * 0.5 && b.vy >= 0) {
+              b.y = top
+              b.vy = 0
+              b.vx = 0
+              b.vr = 0
+              b.settled = true
+            }
+          }
+        }
+        if (!b.settled) allSettled = false
+      }
+
+      setPos(bodies.map(b => ({ x: b.x, y: b.y, rot: b.rot, w: b.w, h: b.h })))
+      if (!allSettled && tSec < 6) raf = requestAnimationFrame(step)
+    }
+
+    raf = requestAnimationFrame(step)
+    return () => {
+      stopped = true
+      cancelAnimationFrame(raf)
+    }
+  }, [ready, tiles, sizes, box.w, box.h])
+
+  const onImgLoad = (i, e) => {
+    const n = e.currentTarget
+    if (n && n.naturalWidth && n.naturalHeight) {
+      const aspect = n.naturalWidth / n.naturalHeight
+      setSizes(s => (s[i] ? s : { ...s, [i]: aspect }))
+    } else {
+      setSizes(s => (s[i] ? s : { ...s, [i]: 16 / 10 }))
+    }
+  }
 
   return (
     <Box
+      ref={onBox}
       aria-hidden="true"
       sx={{
         position: 'absolute',
         inset: 0,
         overflow: 'hidden',
         pointerEvents: 'none',
-        bg: '#0f141a',
-        '@keyframes cad-drop': {
-          '0%': {
-            transform:
-              'translate3d(var(--x), var(--drop), 0) rotate(calc(var(--rot) * 0.4))',
-            opacity: 0
-          },
-          '8%': { opacity: 0.96 },
-          '100%': {
-            transform: 'translate3d(0px, 0px, 0) rotate(var(--rot))',
-            opacity: 0.96
-          }
-        }
+        bg: '#0f141a'
       }}
     >
-      {tiles.map(tile => (
-        <Box
-          key={tile.key}
-          sx={{
-            position: 'absolute',
-            left: tile.left,
-            bottom: tile.land,
-            width: tile.w,
-            maxWidth: '320px',
-            transformOrigin: '50% 80%',
-            '--drop': `${tile.drop}px`,
-            '--rot': `${tile.rotate}deg`,
-            '--x': `${tile.x}px`,
-            animation: 'cad-drop 0.75s cubic-bezier(.2,.85,.25,1) forwards',
-            animationDelay: `${tile.delay}s`,
-            opacity: 0,
-            willChange: 'transform'
-          }}
-        >
+      {tiles.map((tile, idx) => {
+        const p = pos && pos[idx]
+        const style = p
+          ? {
+              transform:
+                'translate3d(' +
+                p.x +
+                'px,' +
+                p.y +
+                'px,0) rotate(' +
+                p.rot +
+                'deg)',
+              opacity: 0.96
+            }
+          : { transform: 'translate3d(-999px,-999px,0)', opacity: 0 }
+        return (
           <Box
-            as="img"
-            src={tile.src}
-            alt=""
-            loading="eager"
-            decoding="async"
-            draggable={false}
+            key={tile.key}
             sx={{
-              display: 'block',
-              width: '100%',
-              height: 'auto',
-              borderRadius: '10px',
-              boxShadow: '0 10px 28px rgba(0,0,0,0.35)',
-              userSelect: 'none'
+              position: 'absolute',
+              left: 0,
+              top: 0,
+              width: tile.w + '%',
+              maxWidth: '340px',
+              transformOrigin: '50% 80%',
+              willChange: 'transform',
+              ...style
             }}
-          />
-        </Box>
-      ))}
+          >
+            <Box
+              as="img"
+              src={tile.src}
+              alt=""
+              loading="eager"
+              decoding="async"
+              draggable={false}
+              onLoad={e => onImgLoad(tile.i, e)}
+              onError={() =>
+                setSizes(s => (s[tile.i] ? s : { ...s, [tile.i]: 16 / 10 }))
+              }
+              sx={{
+                display: 'block',
+                width: '100%',
+                height: 'auto',
+                borderRadius: '10px',
+                boxShadow: '0 10px 28px rgba(0,0,0,0.35)',
+                userSelect: 'none'
+              }}
+            />
+          </Box>
+        )
+      })}
       <Box
         sx={{
           position: 'absolute',
