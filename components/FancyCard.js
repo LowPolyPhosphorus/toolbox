@@ -1,5 +1,120 @@
-import { Badge, Box, Flex, Heading, Image, Text } from 'theme-ui'
+import { Badge, Box, Heading, Image, Text } from 'theme-ui'
 import Icon from '@hackclub/icons'
+import { useEffect, useState } from 'react'
+
+const parseColor = value => {
+  if (!value || typeof value !== 'string') return null
+  const v = value.trim()
+  if (v.startsWith('#')) {
+    const hex = v.slice(1)
+    if (hex.length === 3) {
+      return hex.split('').map(c => parseInt(c + c, 16))
+    }
+    if (hex.length === 6 || hex.length === 8) {
+      return [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16))
+    }
+    return null
+  }
+  const m = v.match(/rgba?\(([^)]+)\)/i)
+  if (m) {
+    const parts = m[1]
+      .split(/[\s,\/]+/)
+      .filter(Boolean)
+      .map(Number)
+    if (parts.length >= 3 && parts.slice(0, 3).every(n => !Number.isNaN(n))) {
+      return parts.slice(0, 3)
+    }
+  }
+  return null
+}
+
+const luminance = ([r, g, b]) => {
+  const chan = [r, g, b].map(x => {
+    const s = x / 255
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4)
+  })
+  return 0.2126 * chan[0] + 0.7152 * chan[1] + 0.0722 * chan[2]
+}
+
+const isLightColor = value => {
+  const rgb = parseColor(value)
+  if (!rgb) return null
+  return luminance(rgb) > 0.62
+}
+
+const averageImageLuminance = src =>
+  new Promise(resolve => {
+    if (!src || typeof window === 'undefined') return resolve(null)
+    const img = new window.Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = () => {
+      try {
+        const size = 24
+        const canvas = document.createElement('canvas')
+        canvas.width = size
+        canvas.height = size
+        const ctx = canvas.getContext('2d', { willReadFrequently: true })
+        if (!ctx) return resolve(null)
+        ctx.drawImage(img, 0, 0, size, size)
+        const data = ctx.getImageData(0, 0, size, size).data
+        let total = 0
+        let count = 0
+        for (let i = 0; i < data.length; i += 4) {
+          const a = data[i + 3] / 255
+          if (a < 0.1) continue
+          total += luminance([data[i], data[i + 1], data[i + 2]]) * a
+          count += a
+        }
+        if (!count) return resolve(null)
+        resolve(total / count)
+      } catch {
+        resolve(null)
+      }
+    }
+    img.onerror = () => resolve(null)
+    img.src = src
+  })
+
+const useImageMeta = src => {
+  const [meta, setMeta] = useState({ ratio: null, avgLum: null })
+  useEffect(() => {
+    let cancelled = false
+    if (!src) {
+      setMeta({ ratio: null, avgLum: null })
+      return undefined
+    }
+    const img = new window.Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = async () => {
+      const ratio =
+        img.naturalWidth && img.naturalHeight
+          ? img.naturalWidth / img.naturalHeight
+          : null
+      const avgLum = await averageImageLuminance(src)
+      if (!cancelled) setMeta({ ratio, avgLum })
+    }
+    img.onerror = () => {
+      if (!cancelled) setMeta({ ratio: null, avgLum: null })
+    }
+    img.src = src
+    return () => {
+      cancelled = true
+    }
+  }, [src])
+  return meta
+}
+
+const pickDescriptionColor = ({
+  backgroundImage,
+  backgroundColor,
+  explicit
+}) => {
+  if (explicit) return explicit
+  const light = isLightColor(backgroundColor)
+  if (light === true) return 'rgba(23,23,29,0.78)'
+  if (light === false) return 'rgba(255,255,255,0.88)'
+  return 'rgba(255,255,255,0.88)'
+}
 
 export default function FancyCard({
   item,
@@ -10,6 +125,7 @@ export default function FancyCard({
 }) {
   const {
     background: rawBackground,
+    backgroundColor,
     backgroundSize,
     titleColor,
     descriptionColor,
@@ -31,7 +147,27 @@ export default function FancyCard({
     ? `url(${rawBackground}) center/cover no-repeat`
     : rawBackground
   const title = titleColor || '#ffffff'
-  const descriptionText = descriptionColor || 'rgba(255,255,255,0.85)'
+
+  const bgMeta = useImageMeta(isUrl ? rawBackground : null)
+  const logoMeta = useImageMeta(img || null)
+
+  const effectiveBgColor = backgroundColor || (!isUrl ? rawBackground : null)
+  const bgLight = isUrl
+    ? bgMeta.avgLum == null
+      ? isLightColor(effectiveBgColor)
+      : bgMeta.avgLum > 0.62
+    : isLightColor(effectiveBgColor)
+  const descriptionText = isUrl
+    ? bgLight === true
+      ? 'rgba(23,23,29,0.78)'
+      : 'rgba(255,255,255,0.88)'
+    : descriptionColor ||
+      (bgLight === true ? 'rgba(23,23,29,0.78)' : 'rgba(255,255,255,0.88)')
+  const logoRatio = logoMeta.ratio
+  const showTitle =
+    !img || (logoRatio != null && Math.abs(logoRatio - 1) <= 0.25)
+  const logoWide = img && logoRatio != null && logoRatio > 1.25
+  const logoTall = img && logoRatio != null && logoRatio < 0.8
 
   return (
     <Box
@@ -72,7 +208,8 @@ export default function FancyCard({
           top: 3,
           right: 3,
           opacity: 0.55,
-          display: 'flex'
+          display: 'flex',
+          zIndex: 2
         }}
       >
         <Icon glyph="external" size={24} color={arrowColor || 'currentColor'} />
@@ -94,7 +231,7 @@ export default function FancyCard({
             py: '7px',
             transform: 'rotate(35deg)',
             boxShadow: '0 2px 10px rgba(0,0,0,0.22)',
-            zIndex: 2,
+            zIndex: 3,
             pointerEvents: 'none'
           }}
         >
@@ -102,15 +239,24 @@ export default function FancyCard({
         </Box>
       )}
 
-      <Box sx={{ position: 'relative', zIndex: 1, mb: 3 }}>
+      <Box
+        sx={{ position: 'relative', zIndex: 1, mb: 3, pr: img ? '44px' : 0 }}
+      >
         {img ? (
           <Image
             src={img}
-            alt=""
+            alt={showTitle ? '' : name}
             sx={{
-              width: ['52px', '60px'],
-              height: ['52px', '60px'],
+              width: logoWide
+                ? ['min(100%, 260px)', 'min(100%, 320px)']
+                : ['64px', logoTall ? '84px' : '72px'],
+              height: logoWide
+                ? ['64px', '84px']
+                : ['64px', logoTall ? '84px' : '72px'],
+              maxWidth: 'calc(100% - 8px)',
               objectFit: 'contain',
+              objectPosition: 'left center',
+              display: 'block',
               ...imgSx
             }}
           />
@@ -120,20 +266,22 @@ export default function FancyCard({
       </Box>
 
       <Box sx={{ position: 'relative', zIndex: 1 }}>
-        <Heading
-          as="h3"
-          sx={{
-            fontFamily: 'body',
-            color: title,
-            fontSize: '20px',
-            fontWeight: 600,
-            lineHeight: 1.15,
-            letterSpacing: '-0.01em',
-            mb: 1
-          }}
-        >
-          {name}
-        </Heading>
+        {showTitle && (
+          <Heading
+            as="h3"
+            sx={{
+              fontFamily: 'body',
+              color: title,
+              fontSize: '20px',
+              fontWeight: 600,
+              lineHeight: 1.15,
+              letterSpacing: '-0.01em',
+              mb: 1
+            }}
+          >
+            {name}
+          </Heading>
+        )}
         <Text
           as="p"
           sx={{
