@@ -1,5 +1,6 @@
 import { Box, Flex, Heading, Text } from 'theme-ui'
 import Icon from '@hackclub/icons'
+import Wave from './Wave'
 
 export default function Hero({ compact = false }) {
   return (
@@ -21,8 +22,8 @@ export default function Hero({ compact = false }) {
           maxWidth: 'var(--max-width)',
           mx: 'auto',
           px: 'var(--gutter)',
-          pt: compact ? ['48px', '64px'] : ['112px', '144px', '168px'],
-          pb: compact ? ['56px', '72px'] : ['72px', '96px', '112px']
+          pt: compact ? ['56px', '72px'] : ['112px', '144px', '168px'],
+          pb: compact ? ['72px', '96px', '120px'] : ['96px', '128px', '170px']
         }}
       >
         <Flex sx={{ alignItems: 'center', gap: 2, mb: [3, 4] }}>
@@ -118,6 +119,20 @@ export default function Hero({ compact = false }) {
           }}
         />
       )}
+
+      <Box
+        sx={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: '-2px',
+          zIndex: 3,
+          lineHeight: 0,
+          pointerEvents: 'none'
+        }}
+      >
+        <Wave fill="var(--hc-background)" />
+      </Box>
     </Box>
   )
 }
