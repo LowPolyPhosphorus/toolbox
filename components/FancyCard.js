@@ -3,15 +3,13 @@ import Icon from '@hackclub/icons'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 // "Dumped bucket of legos" pile: exactly the 4 provided images, each falls once.
-// Real-ish 2D hitbox pile: gravity + AABB collision. Pieces fall from above and
-// land on the floor or on top of pieces they overlap (they rest on them; no
-// z-axis / no behind-layering). DOM order means later pieces render on top.
-// Updates DOM via refs in a single rAF loop (no per-frame React re-renders).
+// Uses Matter.js (like the reference page) for real 2D hitboxes/piling.
+// Scoped to this card only; bodies are created once and settle, then engine stops.
 const DUMP = [
-  { left: 6, w: 58, rot: -10, vx: 18, delay: 0 },
-  { left: 34, w: 54, rot: 9, vx: -14, delay: 0.22 },
-  { left: 12, w: 56, rot: -5, vx: 10, delay: 0.44 },
-  { left: 28, w: 54, rot: 11, vx: -8, delay: 0.66 }
+  { left: 0.08, w: 0.58, rot: -0.18 },
+  { left: 0.36, w: 0.54, rot: 0.16 },
+  { left: 0.14, w: 0.56, rot: -0.09 },
+  { left: 0.28, w: 0.54, rot: 0.2 }
 ]
 
 const FallingCollage = ({ images }) => {
@@ -57,7 +55,6 @@ const FallingCollage = ({ images }) => {
     ro.observe(node)
     roRef.current = ro
   }
-
   useEffect(
     () => () => {
       if (roRef.current) {
@@ -71,147 +68,92 @@ const FallingCollage = ({ images }) => {
   const ready = tiles.length > 0 && Object.keys(sizes).length === tiles.length
 
   useEffect(() => {
-    if (!ready) return
+    if (!ready || typeof window === 'undefined') return
     const runKey = srcs.join('|') + '|' + box.w + '|' + box.h
     if (ranRef.current === runKey) return
     ranRef.current = runKey
 
-    const W = box.w || 340
-    const H = box.h || 220
-    const floorY = H - 6
     let raf = 0
     let stopped = false
+    let engine = null
 
-    const bodies = tiles.map((t, i) => {
-      const aspect = sizes[t.i] || 16 / 10
-      const w = (t.w / 100) * W
-      const h = w / aspect
-      return {
-        i,
-        x: (t.left / 100) * W,
-        y: -h - 30 - i * (h * 0.6 + 50),
-        w,
-        h,
-        vx: t.vx,
-        vy: 0,
-        rot: t.rot * 0.35,
-        targetRot: t.rot,
-        delay: t.delay,
-        settled: false
-      }
-    })
-
-    const place = () => {
-      for (let i = 0; i < bodies.length; i++) {
-        const b = bodies[i]
-        const el = elRefs.current[i]
-        if (!el) continue
-        el.style.transform =
-          'translate3d(' + b.x + 'px,' + b.y + 'px,0) rotate(' + b.rot + 'deg)'
-        el.style.opacity = '0.96'
-      }
-    }
-
-    // initial offscreen
-    place()
-
-    const startedAt = performance.now()
-    const step = now => {
+    ;(async () => {
+      const mod = await import('matter-js')
       if (stopped) return
-      const tSec = (now - startedAt) / 1000
-      let allSettled = true
+      const Matter = mod.default || mod
+      const W = box.w || 340
+      const H = box.h || 220
+      const Engine = Matter.Engine
+      const Bodies = Matter.Bodies
+      const Composite = Matter.Composite
 
-      for (let i = 0; i < bodies.length; i++) {
-        const b = bodies[i]
-        if (b.settled) continue
-        if (tSec < b.delay) {
-          allSettled = false
-          continue
+      engine = Engine.create({ gravity: { x: 0, y: 1.2, scale: 0.001 } })
+      const bodies = tiles.map((t, i) => {
+        const aspect = sizes[t.i] || 16 / 10
+        const w = t.w * W
+        const h = w / aspect
+        const x = t.left * W + w / 2
+        const y = -h / 2 - 30 - i * (h * 0.7 + 30)
+        const body = Bodies.rectangle(x, y, w, h, {
+          restitution: 0.08,
+          friction: 0.8,
+          frictionStatic: 0.9,
+          angle: t.rot * 0.3,
+          density: 0.002
+        })
+        return { body, w, h }
+      })
+
+      const floor = Bodies.rectangle(W / 2, H + 30, W + 120, 60, {
+        isStatic: true,
+        friction: 1
+      })
+      const wallL = Bodies.rectangle(-30, H / 2, 60, H * 3, { isStatic: true })
+      const wallR = Bodies.rectangle(W + 30, H / 2, 60, H * 3, {
+        isStatic: true
+      })
+      Composite.add(engine.world, [
+        floor,
+        wallL,
+        wallR,
+        ...bodies.map(b => b.body)
+      ])
+
+      const start = performance.now()
+      const tick = now => {
+        if (stopped) return
+        Engine.update(engine, 1000 / 60)
+        for (let i = 0; i < bodies.length; i++) {
+          const b = bodies[i]
+          const el = elRefs.current[i]
+          if (!el) continue
+          const { x, y } = b.body.position
+          const angle = b.body.angle
+          el.style.transform =
+            'translate3d(' +
+            (x - b.w / 2) +
+            'px,' +
+            (y - b.h / 2) +
+            'px,0) rotate(' +
+            angle +
+            'rad)'
+          el.style.opacity = '0.96'
         }
-
-        b.vy += 34
-        b.x += b.vx * 0.016
-        b.y += b.vy * 0.016
-        b.rot += (b.targetRot - b.rot) * 0.08
-
-        if (b.x < -6) {
-          b.x = -6
-          b.vx *= -0.2
-        }
-        if (b.x + b.w > W + 6) {
-          b.x = W + 6 - b.w
-          b.vx *= -0.2
-        }
-
-        let landed = false
-        if (b.y + b.h >= floorY) {
-          b.y = floorY - b.h
-          landed = true
-        }
-
-        // land on top of pieces already in the pile (hitbox overlap)
-        for (let j = 0; j < bodies.length; j++) {
-          if (j === i) continue
-          const p = bodies[j]
-          const overlap = Math.min(b.x + b.w, p.x + p.w) - Math.max(b.x, p.x)
-          if (overlap > b.w * 0.2) {
-            const bBottom = b.y + b.h
-            const pTop = p.y
-            if (b.vy >= 0 && bBottom >= pTop && b.y < pTop + p.h * 0.45) {
-              b.y = pTop - b.h
-              landed = true
-            }
-          }
-        }
-
-        if (landed) {
-          if (Math.abs(b.vy) < 45) {
-            b.vy = 0
-            b.vx *= 0.35
-            b.rot = b.targetRot
-            let supported = b.y + b.h >= floorY - 0.5
-            if (!supported) {
-              for (let j = 0; j < bodies.length; j++) {
-                if (j === i) continue
-                const p = bodies[j]
-                const overlap =
-                  Math.min(b.x + b.w, p.x + p.w) - Math.max(b.x, p.x)
-                if (overlap > b.w * 0.2 && Math.abs(b.y + b.h - p.y) < 2) {
-                  supported = true
-                  break
-                }
-              }
-            }
-            if (supported) b.settled = true
-          } else {
-            b.vy = -b.vy * 0.08
-            b.vx *= 0.6
-            if (Math.abs(b.vy) < 25) {
-              b.vy = 0
-              b.vx = 0
-              b.rot = b.targetRot
-              b.settled = true
-            }
-          }
-        }
-
-        if (!b.settled) allSettled = false
+        const settled =
+          bodies.every(b => b.body.isSleeping) || now - start > 5000
+        if (!settled) raf = requestAnimationFrame(tick)
       }
+      raf = requestAnimationFrame(tick)
+    })()
 
-      place()
-      if (!allSettled && tSec < 7) raf = requestAnimationFrame(step)
-      else {
-        for (const b of bodies) {
-          b.rot = b.targetRot
-        }
-        place()
-      }
-    }
-
-    raf = requestAnimationFrame(step)
     return () => {
       stopped = true
       cancelAnimationFrame(raf)
+      if (engine) {
+        try {
+          Matter.Engine.clear(engine)
+        } catch {}
+      }
     }
   }, [ready, tiles, sizes, box.w, box.h, srcs])
 
@@ -247,9 +189,9 @@ const FallingCollage = ({ images }) => {
             position: 'absolute',
             left: 0,
             top: 0,
-            width: tile.w + '%',
+            width: tile.w * 100 + '%',
             maxWidth: '340px',
-            transformOrigin: '50% 80%',
+            transformOrigin: '50% 50%',
             transform: 'translate3d(-999px,-999px,0)',
             opacity: 0,
             willChange: 'transform'
