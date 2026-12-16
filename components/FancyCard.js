@@ -1,6 +1,92 @@
 import { Badge, Box, Heading, Image, Text } from 'theme-ui'
 import Icon from '@hackclub/icons'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+
+const FALLING_PATH = [
+  { left: -4, top: -18, rotate: -12, scale: 1.02, delay: 0 },
+  { left: 46, top: -8, rotate: 9, scale: 0.94, delay: -2.2 },
+  { left: 10, top: 30, rotate: -6, scale: 0.98, delay: -4.4 },
+  { left: 54, top: 44, rotate: 12, scale: 0.9, delay: -6.6 },
+  { left: -2, top: 76, rotate: -10, scale: 1, delay: -8.8 },
+  { left: 48, top: 88, rotate: 7, scale: 0.96, delay: -11.0 }
+]
+
+const FallingCollage = ({ images }) => {
+  const tiles = useMemo(() => {
+    if (!Array.isArray(images) || images.length === 0) return []
+    return FALLING_PATH.map((pos, i) => ({
+      ...pos,
+      src: images[i % images.length],
+      key: `${i}-${images[i % images.length]}`
+    }))
+  }, [images])
+
+  return (
+    <Box
+      aria-hidden="true"
+      sx={{
+        position: 'absolute',
+        inset: 0,
+        zIndex: 0,
+        overflow: 'hidden',
+        pointerEvents: 'none',
+        bg: '#0f141a'
+      }}
+    >
+      <Box
+        sx={{
+          position: 'absolute',
+          inset: '-10% -10% -10% -10%',
+          '@keyframes cad-fall': {
+            '0%': { transform: 'translate3d(0, -10%, 0)' },
+            '100%': { transform: 'translate3d(0, 10%, 0)' }
+          }
+        }}
+      >
+        {tiles.map(tile => (
+          <Box
+            key={tile.key}
+            as="img"
+            src={tile.src}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            sx={{
+              position: 'absolute',
+              left: `${tile.left}%`,
+              top: `${tile.top}%`,
+              width: ['58%', '54%'],
+              maxWidth: '320px',
+              borderRadius: '10px',
+              boxShadow: '0 10px 28px rgba(0,0,0,0.35)',
+              opacity: 0.92,
+              transform: `rotate(${tile.rotate}deg) scale(${tile.scale})`,
+              animation: 'cad-fall 18s linear infinite alternate',
+              animationDelay: `${tile.delay}s`,
+              willChange: 'transform',
+              userSelect: 'none'
+            }}
+          />
+        ))}
+      </Box>
+      <Box
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          bg: 'linear-gradient(180deg, rgba(0,0,0,0.34), rgba(0,0,0,0.58))'
+        }}
+      />
+      <Box
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          bg: 'rgba(0,0,0,0.28)'
+        }}
+      />
+    </Box>
+  )
+}
 
 const parseColor = value => {
   if (!value || typeof value !== 'string') return null
@@ -137,7 +223,8 @@ export default function FancyCard({
     icon,
     url,
     tag,
-    slack
+    slack,
+    fallingImages
   } = item
 
   const isUrl =
@@ -202,6 +289,9 @@ export default function FancyCard({
         ...sx
       }}
     >
+      {Array.isArray(fallingImages) && fallingImages.length > 0 && (
+        <FallingCollage images={fallingImages} />
+      )}
       <Box
         sx={{
           position: 'absolute',

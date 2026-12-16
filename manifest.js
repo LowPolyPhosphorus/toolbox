@@ -27,10 +27,19 @@ export default [
       {
         name: 'CAD YSWSs',
         description: 'Our 3D modeling You Ship, We Ships!',
-        icon: '3d-rotate',
         external: true,
+        fancy: true,
         url: 'https://cad.hackclub.com',
-        forUseBy: 'everyone'
+        forUseBy: 'everyone',
+        background: '#0f141a',
+        titleColor: '#ffffff',
+        arrowColor: '#ffffff',
+        fallingImages: [
+          'https://cdn.hackclub.com/01a27c81-7881-7497-a9fd-face082da5a1/bakebuild.png',
+          'https://cdn.hackclub.com/01a27c81-7777-737e-9189-6d4528d7c60a/fusering.png',
+          'https://cdn.hackclub.com/01a27c81-767c-7ab3-bd58-61d4013ebac4/enclosure.png',
+          'https://cdn.hackclub.com/01a27c81-758b-7117-8152-8f06272f3277/construct.png'
+        ]
       }
     ]
   },
