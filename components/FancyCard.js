@@ -2,25 +2,75 @@ import { Badge, Box, Heading, Image, Text } from 'theme-ui'
 import Icon from '@hackclub/icons'
 import { useEffect, useMemo, useState } from 'react'
 
-// Precomputed "pile of bricks" path: images drop from the ceiling and stack
-// into a pile. Deterministic CSS transform animation (GPU/compositor only).
+// Precomputed "dumped bucket" pile: each image drops once from above the card
+// and lands in a deterministic pile. No z-index/3D tricks: DOM order means
+// later pieces land on top. Positions are precomputed so pieces stack (real
+// pile), not behind each other.
 const FALLING_PATH = [
-  { left: '4%', w: '58%', rotate: -8, drop: -320, land: -6, delay: 0.0, z: 1 },
-  { left: '38%', w: '54%', rotate: 7, drop: -360, land: -2, delay: 0.55, z: 2 },
-  { left: '14%', w: '56%', rotate: -4, drop: -400, land: 18, delay: 1.1, z: 3 },
+  {
+    left: '6%',
+    w: '58%',
+    rotate: -10,
+    drop: -360,
+    land: -10,
+    x: -8,
+    delay: 0.0
+  },
   {
     left: '34%',
-    w: '52%',
-    rotate: 10,
-    drop: -440,
-    land: 30,
-    delay: 1.65,
-    z: 4
+    w: '54%',
+    rotate: 8,
+    drop: -390,
+    land: -4,
+    x: 10,
+    delay: 0.16
   },
-  { left: '6%', w: '54%', rotate: -11, drop: -480, land: 50, delay: 2.2, z: 5 },
-  { left: '36%', w: '56%', rotate: 5, drop: -520, land: 64, delay: 2.75, z: 6 },
-  { left: '16%', w: '52%', rotate: -6, drop: -560, land: 86, delay: 3.3, z: 7 },
-  { left: '28%', w: '50%', rotate: 9, drop: -600, land: 102, delay: 3.85, z: 8 }
+  {
+    left: '10%',
+    w: '56%',
+    rotate: -4,
+    drop: -430,
+    land: 22,
+    x: -6,
+    delay: 0.32
+  },
+  {
+    left: '38%',
+    w: '52%',
+    rotate: 12,
+    drop: -470,
+    land: 38,
+    x: 12,
+    delay: 0.48
+  },
+  {
+    left: '4%',
+    w: '54%',
+    rotate: -13,
+    drop: -510,
+    land: 62,
+    x: -10,
+    delay: 0.64
+  },
+  { left: '32%', w: '56%', rotate: 5, drop: -550, land: 78, x: 8, delay: 0.8 },
+  {
+    left: '14%',
+    w: '52%',
+    rotate: -7,
+    drop: -590,
+    land: 102,
+    x: -4,
+    delay: 0.96
+  },
+  {
+    left: '26%',
+    w: '54%',
+    rotate: 10,
+    drop: -630,
+    land: 122,
+    x: 6,
+    delay: 1.12
+  }
 ]
 
 const FallingCollage = ({ images }) => {
@@ -39,28 +89,18 @@ const FallingCollage = ({ images }) => {
       sx={{
         position: 'absolute',
         inset: 0,
-        zIndex: 0,
         overflow: 'hidden',
         pointerEvents: 'none',
         bg: '#0f141a',
         '@keyframes cad-drop': {
           '0%': {
             transform:
-              'translate3d(0, var(--drop), 0) rotate(calc(var(--rot) * 0.35)) scale(0.98)',
+              'translate3d(var(--x), var(--drop), 0) rotate(calc(var(--rot) * 0.4))',
             opacity: 0
           },
-          '6%': { opacity: 0.96 },
-          '68%': {
-            transform: 'translate3d(0, 0px, 0) rotate(var(--rot)) scale(1)',
-            opacity: 0.96
-          },
-          '80%': {
-            transform:
-              'translate3d(0, -10px, 0) rotate(calc(var(--rot) * 0.85)) scale(1)',
-            opacity: 0.96
-          },
+          '8%': { opacity: 0.96 },
           '100%': {
-            transform: 'translate3d(0, 0px, 0) rotate(var(--rot)) scale(1)',
+            transform: 'translate3d(0px, 0px, 0) rotate(var(--rot))',
             opacity: 0.96
           }
         }
@@ -75,11 +115,11 @@ const FallingCollage = ({ images }) => {
             bottom: tile.land,
             width: tile.w,
             maxWidth: '320px',
-            zIndex: tile.z,
-            transformOrigin: '50% 85%',
+            transformOrigin: '50% 80%',
             '--drop': `${tile.drop}px`,
             '--rot': `${tile.rotate}deg`,
-            animation: 'cad-drop 1.15s cubic-bezier(.22,.9,.25,1) forwards',
+            '--x': `${tile.x}px`,
+            animation: 'cad-drop 0.75s cubic-bezier(.2,.85,.25,1) forwards',
             animationDelay: `${tile.delay}s`,
             opacity: 0,
             willChange: 'transform'
@@ -107,18 +147,10 @@ const FallingCollage = ({ images }) => {
         sx={{
           position: 'absolute',
           inset: 0,
-          zIndex: 20,
           bg: 'linear-gradient(180deg, rgba(0,0,0,0.30), rgba(0,0,0,0.62))'
         }}
       />
-      <Box
-        sx={{
-          position: 'absolute',
-          inset: 0,
-          zIndex: 20,
-          bg: 'rgba(0,0,0,0.24)'
-        }}
-      />
+      <Box sx={{ position: 'absolute', inset: 0, bg: 'rgba(0,0,0,0.24)' }} />
     </Box>
   )
 }
