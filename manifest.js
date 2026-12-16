@@ -13,7 +13,7 @@ export default [
         descriptionColor: 'white',
         external: true,
         fancy: true,
-        url: 'https://hackclub.com/api/v1/docs#description/introduction',
+        url: 'https://ysws.hackclub.com',
         forUseBy: 'everyone'
       },
       {
@@ -31,31 +31,7 @@ export default [
         external: true,
         url: 'https://cad.hackclub.com',
         forUseBy: 'everyone'
-      },
-      {
-        name: 'Sprig',
-        description:
-          'Join hundreds of teenagers making tile-based JavaScript games',
-        img: '/cards/sprig.png',
-        background: '#000',
-        titleColor: 'green',
-        descriptionColor: 'white',
-        external: true,
-        url: 'https://sprig.hackclub.com',
-        fancy: true
-      },
-      {
-        name: 'Vibes',
-        description:
-          'Build a website with good vibes (and a little help from AI) and throw a club pizza party!',
-        img: '/cards/vibes.png',
-        background: '#ffdd58',
-        titleColor: '#ff00a9',
-        descriptionColor: 'black',
-        external: true,
-        url: 'https://vibes.hackclub.com',
-        fancy: true
-      },
+      }
     ]
   },
   {

@@ -78,6 +78,30 @@ export default function FancyCard({
         <Icon glyph="external" size={24} color={arrowColor || 'currentColor'} />
       </Box>
 
+      {item.upcoming && (
+        <Box
+          sx={{
+            position: 'absolute',
+            top: 16,
+            right: -38,
+            bg: 'var(--hc-yellow)',
+            color: '#1f2d3d',
+            fontSize: '10px',
+            fontWeight: 700,
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            px: '44px',
+            py: '7px',
+            transform: 'rotate(35deg)',
+            boxShadow: '0 2px 10px rgba(0,0,0,0.22)',
+            zIndex: 2,
+            pointerEvents: 'none'
+          }}
+        >
+          Upcoming
+        </Box>
+      )}
+
       <Box sx={{ position: 'relative', zIndex: 1, mb: 3 }}>
         {img ? (
           <Image

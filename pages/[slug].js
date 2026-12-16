@@ -204,12 +204,6 @@ export default function Index({ everything = [], menu, source }) {
     <Box sx={{ minHeight: '100vh', bg: 'background', color: 'text' }}>
       <Nav />
       <Hero compact={!isHome} />
-<<<<<<< HEAD
-      <Box sx={{ bg: 'var(--hc-red)', mt: '-1px', lineHeight: 0 }}>
-        <Wave fill="var(--hc-background)" />
-      </Box>
-=======
->>>>>>> bdf2f4b (Anchor hero wave inside hero section)
 
       <Box as="main" id="main">
         {isHome && (

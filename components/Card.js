@@ -13,6 +13,7 @@ const outerSx = sx => ({
   borderRadius: 'var(--radius-card)',
   boxShadow: 'var(--shadow-card)',
   overflow: 'hidden',
+  position: 'relative',
   textDecoration: 'none',
   p: 0,
   transition: `transform var(--duration-medium) var(--ease-playful), box-shadow var(--duration-medium) var(--ease-playful), border-color var(--duration-base) ease`,
@@ -34,6 +35,29 @@ function CardBody({ item }) {
         minHeight: 0
       }}
     >
+      {item.upcoming && (
+        <Box
+          sx={{
+            position: 'absolute',
+            top: 14,
+            right: -34,
+            bg: 'var(--hc-yellow)',
+            color: '#1f2d3d',
+            fontSize: '10px',
+            fontWeight: 700,
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            px: '40px',
+            py: '6px',
+            transform: 'rotate(35deg)',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.12)',
+            zIndex: 2,
+            pointerEvents: 'none'
+          }}
+        >
+          Upcoming
+        </Box>
+      )}
       <Flex
         sx={{
           alignItems: 'flex-start',
