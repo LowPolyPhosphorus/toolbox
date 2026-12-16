@@ -2,13 +2,25 @@ import { Badge, Box, Heading, Image, Text } from 'theme-ui'
 import Icon from '@hackclub/icons'
 import { useEffect, useMemo, useState } from 'react'
 
+// Precomputed "pile of bricks" path: images drop from the ceiling and stack
+// into a pile. Deterministic CSS transform animation (GPU/compositor only).
 const FALLING_PATH = [
-  { left: -4, top: -18, rotate: -12, scale: 1.02, delay: 0 },
-  { left: 46, top: -8, rotate: 9, scale: 0.94, delay: -2.2 },
-  { left: 10, top: 30, rotate: -6, scale: 0.98, delay: -4.4 },
-  { left: 54, top: 44, rotate: 12, scale: 0.9, delay: -6.6 },
-  { left: -2, top: 76, rotate: -10, scale: 1, delay: -8.8 },
-  { left: 48, top: 88, rotate: 7, scale: 0.96, delay: -11.0 }
+  { left: '4%', w: '58%', rotate: -8, drop: -320, land: -6, delay: 0.0, z: 1 },
+  { left: '38%', w: '54%', rotate: 7, drop: -360, land: -2, delay: 0.55, z: 2 },
+  { left: '14%', w: '56%', rotate: -4, drop: -400, land: 18, delay: 1.1, z: 3 },
+  {
+    left: '34%',
+    w: '52%',
+    rotate: 10,
+    drop: -440,
+    land: 30,
+    delay: 1.65,
+    z: 4
+  },
+  { left: '6%', w: '54%', rotate: -11, drop: -480, land: 50, delay: 2.2, z: 5 },
+  { left: '36%', w: '56%', rotate: 5, drop: -520, land: 64, delay: 2.75, z: 6 },
+  { left: '16%', w: '52%', rotate: -6, drop: -560, land: 86, delay: 3.3, z: 7 },
+  { left: '28%', w: '50%', rotate: 9, drop: -600, land: 102, delay: 3.85, z: 8 }
 ]
 
 const FallingCollage = ({ images }) => {
@@ -17,7 +29,7 @@ const FallingCollage = ({ images }) => {
     return FALLING_PATH.map((pos, i) => ({
       ...pos,
       src: images[i % images.length],
-      key: `${i}-${images[i % images.length]}`
+      key: `cad-${i}`
     }))
   }, [images])
 
@@ -30,58 +42,81 @@ const FallingCollage = ({ images }) => {
         zIndex: 0,
         overflow: 'hidden',
         pointerEvents: 'none',
-        bg: '#0f141a'
+        bg: '#0f141a',
+        '@keyframes cad-drop': {
+          '0%': {
+            transform:
+              'translate3d(0, var(--drop), 0) rotate(calc(var(--rot) * 0.35)) scale(0.98)',
+            opacity: 0
+          },
+          '6%': { opacity: 0.96 },
+          '68%': {
+            transform: 'translate3d(0, 0px, 0) rotate(var(--rot)) scale(1)',
+            opacity: 0.96
+          },
+          '80%': {
+            transform:
+              'translate3d(0, -10px, 0) rotate(calc(var(--rot) * 0.85)) scale(1)',
+            opacity: 0.96
+          },
+          '100%': {
+            transform: 'translate3d(0, 0px, 0) rotate(var(--rot)) scale(1)',
+            opacity: 0.96
+          }
+        }
       }}
     >
-      <Box
-        sx={{
-          position: 'absolute',
-          inset: '-10% -10% -10% -10%',
-          '@keyframes cad-fall': {
-            '0%': { transform: 'translate3d(0, -10%, 0)' },
-            '100%': { transform: 'translate3d(0, 10%, 0)' }
-          }
-        }}
-      >
-        {tiles.map(tile => (
+      {tiles.map(tile => (
+        <Box
+          key={tile.key}
+          sx={{
+            position: 'absolute',
+            left: tile.left,
+            bottom: tile.land,
+            width: tile.w,
+            maxWidth: '320px',
+            zIndex: tile.z,
+            transformOrigin: '50% 85%',
+            '--drop': `${tile.drop}px`,
+            '--rot': `${tile.rotate}deg`,
+            animation: 'cad-drop 1.15s cubic-bezier(.22,.9,.25,1) forwards',
+            animationDelay: `${tile.delay}s`,
+            opacity: 0,
+            willChange: 'transform'
+          }}
+        >
           <Box
-            key={tile.key}
             as="img"
             src={tile.src}
             alt=""
-            loading="lazy"
+            loading="eager"
             decoding="async"
             draggable={false}
             sx={{
-              position: 'absolute',
-              left: `${tile.left}%`,
-              top: `${tile.top}%`,
-              width: ['58%', '54%'],
-              maxWidth: '320px',
+              display: 'block',
+              width: '100%',
+              height: 'auto',
               borderRadius: '10px',
               boxShadow: '0 10px 28px rgba(0,0,0,0.35)',
-              opacity: 0.92,
-              transform: `rotate(${tile.rotate}deg) scale(${tile.scale})`,
-              animation: 'cad-fall 18s linear infinite alternate',
-              animationDelay: `${tile.delay}s`,
-              willChange: 'transform',
               userSelect: 'none'
             }}
           />
-        ))}
-      </Box>
+        </Box>
+      ))}
       <Box
         sx={{
           position: 'absolute',
           inset: 0,
-          bg: 'linear-gradient(180deg, rgba(0,0,0,0.34), rgba(0,0,0,0.58))'
+          zIndex: 20,
+          bg: 'linear-gradient(180deg, rgba(0,0,0,0.30), rgba(0,0,0,0.62))'
         }}
       />
       <Box
         sx={{
           position: 'absolute',
           inset: 0,
-          bg: 'rgba(0,0,0,0.28)'
+          zIndex: 20,
+          bg: 'rgba(0,0,0,0.24)'
         }}
       />
     </Box>
