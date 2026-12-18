@@ -118,7 +118,26 @@ const FallingCollage = ({ images }) => {
 
   const srcs = useMemo(() => {
     const list = Array.isArray(images) ? images.filter(Boolean) : []
-    return Array.from(new Set(list)).slice(0, 4)
+    const uniq = Array.from(new Set(list)).slice(0, 4)
+    // Use same-origin proxy so pixel hitboxes can be traced reliably (CORS-safe).
+    return uniq.map(src => {
+      try {
+        const u = new URL(
+          src,
+          typeof window !== 'undefined'
+            ? window.location.origin
+            : 'http://localhost'
+        )
+        if (
+          u.hostname === 'cdn.hackclub.com' ||
+          u.hostname === 'assets.hackclub.com' ||
+          u.hostname === 'hc-cdn.hel1.your-objectstorage.com'
+        ) {
+          return '/api/proxy-image?url=' + encodeURIComponent(u.toString())
+        }
+      } catch {}
+      return src
+    })
   }, [images])
 
   const tiles = useMemo(
@@ -283,25 +302,13 @@ const FallingCollage = ({ images }) => {
     markReadyIfDone()
   }
 
-  const onImgLoad = (i, e) => {
-    const n = e.currentTarget
-    if (!n || !n.naturalWidth || !n.naturalHeight) {
-      setMetaOnce(i, { aspect: 16 / 10, hit: null })
-      return
-    }
-    const aspect = n.naturalWidth / n.naturalHeight
-
-    // Try direct pixel read (works when image is CORS-clean / same-origin).
+  const readHitbox = (n, aspect, i) => {
     try {
       const hit = imageHitbox(n, 24)
-      if (hit) {
-        setMetaOnce(i, { aspect, hit })
-        return
-      }
+      setMetaOnce(i, { aspect, hit: hit || null })
+      return
     } catch {}
-
-    // Retry via offscreen CORS fetch/blob (handles CDN CORS cases where the
-    // <img> wasn't requested with CORS mode).
+    // Retry via offscreen CORS image if direct read was tainted.
     try {
       const probe = new window.Image()
       probe.crossOrigin = 'anonymous'
@@ -310,13 +317,22 @@ const FallingCollage = ({ images }) => {
         try {
           hit = imageHitbox(probe, 24)
         } catch {}
-        setMetaOnce(i, { aspect, hit })
+        setMetaOnce(i, { aspect, hit: hit || null })
       }
       probe.onerror = () => setMetaOnce(i, { aspect, hit: null })
       probe.src = n.src
     } catch {
       setMetaOnce(i, { aspect, hit: null })
     }
+  }
+
+  const onImgLoad = (i, e) => {
+    const n = e.currentTarget
+    if (!n || !n.naturalWidth || !n.naturalHeight) {
+      setMetaOnce(i, { aspect: 16 / 10, hit: null })
+      return
+    }
+    readHitbox(n, n.naturalWidth / n.naturalHeight, i)
   }
 
   return (
